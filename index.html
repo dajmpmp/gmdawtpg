@@ -14,26 +14,33 @@
     h1 { margin: 0; font-size: clamp(17px, 4.7vw, 27px); letter-spacing: .03em; }
     .score { text-align: right; white-space: nowrap; color: #c9d5e8; font-size: 13px; }
     .score strong { display: block; color: #ffd166; font-size: clamp(27px, 8vw, 44px); line-height: 1.05; font-variant-numeric: tabular-nums; text-shadow: 0 2px 14px #ff9f1c66; }
-    .arena { position: relative; width: min(680px, 100%); height: min(59svh, 560px); margin: auto; display: grid; place-items: center; perspective: 900px; touch-action: none; }
+    .arena { position: relative; width: min(680px, 100%); height: min(59svh, 560px); margin: auto; perspective: 900px; touch-action: none; }
     .stadium { position: absolute; width: min(88vw, 500px); aspect-ratio: 1.42; top: 50%; left: 50%; transform: translate(-50%, -43%) rotateX(54deg); border-radius: 50%; background: linear-gradient(145deg, #66768d 0%, #27354b 15%, #0c1422 24%, #172338 67%, #080d17 100%); box-shadow: 0 35px 36px #0009, inset 0 7px 10px #ffffff42, inset 0 -18px 24px #000b; }
     .stadium::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; border: 10px solid #e8a82d; background: radial-gradient(ellipse at 50% 43%, #263a59 0%, #17253b 50%, #0b1321 100%); box-shadow: inset 0 8px 18px #000b, 0 0 0 5px #3a4b64, 0 0 0 10px #101a2a; }
     .stadium::after { content: "SPIN ARENA"; position: absolute; bottom: 10%; left: 50%; transform: translateX(-50%); color: #ffe2a1; font-size: clamp(9px, 2.4vw, 13px); font-weight: 1000; letter-spacing: .28em; text-shadow: 0 2px 5px #000; }
     .arena-light { position: absolute; width: min(76vw, 390px); aspect-ratio: 1.42; top: 50%; left: 50%; transform: translate(-50%, -45%) rotateX(54deg); border-radius: 50%; border: 2px solid #69dcff88; box-shadow: 0 0 24px #26bfff45, inset 0 0 22px #36cfff25; pointer-events: none; }
-    .top-wrap { position: relative; z-index: 1; width: clamp(150px, 48vw, 230px); aspect-ratio: 1; transform: translateY(-12px); }
+    .top-wrap { position: absolute; z-index: 2; left: 50%; top: 48%; width: clamp(105px, 31vw, 155px); aspect-ratio: 1; pointer-events: none; will-change: left, top; }
     .top { position: absolute; inset: 0; border-radius: 50%; transform: perspective(650px) rotateX(58deg) rotateZ(-14deg); transform-style: preserve-3d; background: radial-gradient(circle at 50% 50%, #fbf7dc 0 8%, #17304f 9% 17%, transparent 18%), conic-gradient(from 6deg, #fff1a8 0 7%, #ff8c35 7% 15%, #a61f30 15% 23%, #f9cb54 23% 30%, #e8f4ff 30% 37%, #247fc2 37% 45%, #17304f 45% 52%, #ffda69 52% 60%, #e5473e 60% 68%, #fff1a8 68% 76%, #49bfd1 76% 84%, #17304f 84% 91%, #f4ba47 91% 100%); border: 5px solid #f7d66b; box-shadow: 0 10px 0 #77361f, 0 17px 18px #0009, inset 0 3px 4px #fff, inset 0 -9px 13px #101b32; will-change: transform; }
-    .top::before { content: ""; position: absolute; inset: 13%; border-radius: 50%; border: 9px solid #d5e3ee; background: radial-gradient(circle, #f8f2d9 0 15%, #e59b2c 16% 26%, #253b5b 27% 44%, #f1c34f 45% 57%, #344d6b 58% 100%); box-shadow: inset 0 5px 9px #fff9, inset 0 -8px 12px #000b, 0 4px 0 #263850; }
+    .top::before { content: ""; position: absolute; inset: 13%; border-radius: 50%; border: 8px solid #d5e3ee; background: radial-gradient(circle, #f8f2d9 0 15%, #e59b2c 16% 26%, #253b5b 27% 44%, #f1c34f 45% 57%, #344d6b 58% 100%); box-shadow: inset 0 5px 9px #fff9, inset 0 -8px 12px #000b, 0 4px 0 #263850; }
     .top::after { content: ""; position: absolute; left: 50%; top: 50%; width: 23%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%) translateZ(14px); border: 5px solid #f7e8ad; background: radial-gradient(circle at 35% 30%, #fff, #7be3ee 23%, #1d4164 58%, #101723 70%); box-shadow: 0 5px 8px #000b, inset 0 2px 4px #fff; }
+    .top-wrap.cpu { z-index: 1; width: clamp(92px, 27vw, 132px); }
+    .top-wrap.cpu .top { background: radial-gradient(circle at 50% 50%, #ffe1e1 0 8%, #501d40 9% 17%, transparent 18%), conic-gradient(from 4deg, #ffd2e9 0 8%, #e33168 8% 17%, #542451 17% 26%, #ffb346 26% 34%, #fff0c2 34% 42%, #8e36a1 42% 50%, #ed476f 50% 58%, #ffc44b 58% 66%, #4b245d 66% 75%, #ff7593 75% 83%, #fff0c2 83% 91%, #9a397d 91% 100%); border-color: #ff9cbd; box-shadow: 0 9px 0 #65213f, 0 15px 16px #0009, inset 0 3px 4px #fff, inset 0 -9px 13px #32132f; }
+    .top-wrap.cpu .top::before { border-color: #ffe0ed; background: radial-gradient(circle, #fff1e0 0 15%, #f06b8b 16% 26%, #52244e 27% 44%, #ffb64b 45% 57%, #402040 58% 100%); }
+    .top-wrap.cpu .top::after { background: radial-gradient(circle at 35% 30%, #fff, #ff92bd 23%, #762e68 58%, #201324 70%); }
     .top.spinning { animation: spin .62s linear infinite; }
+    .top-wrap.cpu .top.spinning { animation-duration: .48s; }
     @keyframes spin { from { transform: perspective(650px) rotateX(58deg) rotateZ(0deg); } to { transform: perspective(650px) rotateX(58deg) rotateZ(360deg); } }
-    .shadow { position: absolute; z-index: 0; width: 190px; height: 40px; top: 64%; border-radius: 50%; background: #0009; filter: blur(13px); }
-    .status { position: absolute; z-index: 2; bottom: 2%; width: 100%; text-align: center; font-weight: 850; font-size: clamp(16px, 4.5vw, 23px); text-shadow: 0 2px 8px #000; }
+    .clash { position: absolute; z-index: 4; left: 50%; top: 48%; transform: translate(-50%, -50%) scale(.3); color: #fff1a8; font-size: clamp(32px, 11vw, 66px); font-weight: 1000; font-style: italic; text-shadow: 0 0 15px #ff6d2d, 0 0 28px #ffcf54; opacity: 0; pointer-events: none; }
+    .clash.show { animation: clash-pop .55s ease-out; }
+    @keyframes clash-pop { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(-12deg); } 35% { opacity: 1; transform: translate(-50%,-50%) scale(1.2) rotate(8deg); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(1.6) rotate(-8deg); } }
+    .status { position: absolute; z-index: 5; bottom: 1%; left: 0; width: 100%; text-align: center; font-weight: 850; font-size: clamp(16px, 4.5vw, 23px); text-shadow: 0 2px 8px #000; }
     .substatus { display: block; margin-top: 4px; color: #bed4ed; font-size: clamp(12px, 3.2vw, 15px); font-weight: 600; }
     .controls { display: grid; gap: 11px; width: min(620px, 100%); margin: 0 auto 6px; }
     .meter { height: 13px; border: 1px solid #ffffff35; background: #ffffff19; border-radius: 999px; overflow: hidden; }
     .meterFill { height: 100%; width: 0%; background: linear-gradient(90deg, #06d6a0, #ffd166, #ef476f); transition: width 50ms linear; }
     button { width: 100%; min-height: 72px; border: 1px solid #fff9; border-radius: 20px; color: #182133; background: linear-gradient(180deg, #fff0bc, #ffc857 70%, #e99b2b); font-size: clamp(19px, 5.5vw, 26px); font-weight: 950; box-shadow: 0 7px 0 #985d20, 0 12px 25px #0006, inset 0 2px 2px #fff; user-select: none; touch-action: none; }
     button:active { transform: translateY(5px); box-shadow: 0 2px 0 #985d20, inset 0 2px 2px #fff; }
-    @media (max-height: 650px) { .arena { height: 53svh; } .top-wrap { width: clamp(130px, 38vw, 190px); } button { min-height: 60px; } }
+    @media (max-height: 650px) { .arena { height: 53svh; } .top-wrap { width: clamp(90px, 27vw, 125px); } .top-wrap.cpu { width: clamp(80px, 23vw, 110px); } button { min-height: 60px; } }
     @media (prefers-reduced-motion: reduce) { .top.spinning { animation-duration: 1.2s; } }
   </style>
 </head>
@@ -41,50 +48,47 @@
   <main class="game">
     <header>
       <h1>スピンバトル・アリーナ</h1>
-      <div class="score">今回のスコア<strong id="score">—</strong></div>
+      <div class="score">あなたのスコア<strong id="score">—</strong></div>
     </header>
 
-    <section class="arena" aria-label="立体的なコマとバトルスタジアム">
+    <section id="arena" class="arena" aria-label="CPUと対戦するスピンバトルスタジアム">
       <div class="stadium" aria-hidden="true"></div>
       <div class="arena-light" aria-hidden="true"></div>
-      <div class="shadow" aria-hidden="true"></div>
-      <div class="top-wrap"><div id="top" class="top" aria-label="コマ"></div></div>
-      <div id="status" class="status">指で押してコマを発射！<span class="substatus">スコアと回転秒数がランダムで決まります</span></div>
+      <div id="playerWrap" class="top-wrap"><div id="playerTop" class="top" aria-label="あなたのコマ"></div></div>
+      <div id="cpuWrap" class="top-wrap cpu"><div id="cpuTop" class="top" aria-label="CPUのコマ"></div></div>
+      <div id="clash" class="clash" aria-hidden="true">CLASH!</div>
+      <div id="status" class="status">CPUとバトル！<span class="substatus">ボタンを押してコマを発射</span></div>
     </section>
 
     <div class="controls">
       <div class="meter" aria-label="発射チャージ"><div id="meterFill" class="meterFill"></div></div>
-      <button id="spinButton" type="button">指で押して回す</button>
+      <button id="spinButton" type="button">押してCPUと対戦</button>
     </div>
   </main>
 
   <script>
-    const topElement = document.getElementById('top');
+    const arena = document.getElementById('arena');
+    const playerWrap = document.getElementById('playerWrap');
+    const cpuWrap = document.getElementById('cpuWrap');
+    const playerTop = document.getElementById('playerTop');
+    const cpuTop = document.getElementById('cpuTop');
     const button = document.getElementById('spinButton');
     const meterFill = document.getElementById('meterFill');
     const status = document.getElementById('status');
     const scoreElement = document.getElementById('score');
+    const clash = document.getElementById('clash');
 
     let pressing = false;
     let startTime = 0;
     let frameId = null;
-    let spinTimeout = null;
-    let countdownInterval = null;
+    let battleFrame = null;
+    let battleTimeout = null;
     let roundId = 0;
+    let previousClash = 0;
 
-    function beginPress(event) {
-      event.preventDefault();
-      if (pressing) return;
-      pressing = true;
-      startTime = performance.now();
-      roundId++;
-      clearTimeout(spinTimeout);
-      clearInterval(countdownInterval);
-      topElement.classList.remove('spinning');
-      scoreElement.textContent = '—';
-      status.innerHTML = '発射準備中…<span class="substatus">押し続けてチャージ！</span>';
-      button.setPointerCapture?.(event.pointerId);
-      updateMeter();
+    function setPosition(element, x, y) {
+      element.style.left = `${x * 100}%`;
+      element.style.top = `${y * 100}%`;
     }
 
     function updateMeter() {
@@ -94,32 +98,77 @@
       frameId = requestAnimationFrame(updateMeter);
     }
 
+    function animateBattle(id, startedAt, playerSeed, cpuSeed) {
+      if (id !== roundId) return;
+      const elapsed = (performance.now() - startedAt) / 1000;
+      const playerX = 0.5 + 0.27 * Math.sin(elapsed * 1.15 + playerSeed) + 0.08 * Math.sin(elapsed * 2.4 + playerSeed * 2);
+      const playerY = 0.47 + 0.18 * Math.cos(elapsed * 1.37 + playerSeed) + 0.06 * Math.sin(elapsed * 2.1);
+      const cpuX = 0.5 + 0.27 * Math.sin(elapsed * 1.03 + cpuSeed) + 0.07 * Math.cos(elapsed * 2.2 + cpuSeed);
+      const cpuY = 0.47 + 0.18 * Math.cos(elapsed * 1.24 + cpuSeed) + 0.06 * Math.sin(elapsed * 2.4 + cpuSeed);
+      setPosition(playerWrap, Math.max(.19, Math.min(.81, playerX)), Math.max(.34, Math.min(.64, playerY)));
+      setPosition(cpuWrap, Math.max(.19, Math.min(.81, cpuX)), Math.max(.34, Math.min(.64, cpuY)));
+
+      const distance = Math.hypot(playerX - cpuX, playerY - cpuY);
+      if (distance < .16 && performance.now() - previousClash > 1200) {
+        previousClash = performance.now();
+        clash.classList.remove('show');
+        void clash.offsetWidth;
+        clash.classList.add('show');
+      }
+      battleFrame = requestAnimationFrame(() => animateBattle(id, startedAt, playerSeed, cpuSeed));
+    }
+
+    function beginPress(event) {
+      event.preventDefault();
+      if (pressing) return;
+      pressing = true;
+      startTime = performance.now();
+      roundId++;
+      clearTimeout(battleTimeout);
+      cancelAnimationFrame(battleFrame);
+      playerTop.classList.remove('spinning');
+      cpuTop.classList.remove('spinning');
+      scoreElement.textContent = '—';
+      setPosition(playerWrap, .35, .48);
+      setPosition(cpuWrap, .65, .48);
+      status.innerHTML = '発射準備中…<span class="substatus">CPUが待ち構えている！</span>';
+      button.setPointerCapture?.(event.pointerId);
+      updateMeter();
+    }
+
     function endPress(event) {
       if (event) event.preventDefault();
       if (!pressing) return;
       pressing = false;
       cancelAnimationFrame(frameId);
-      const thisRound = roundId;
-      const seconds = Math.floor(Math.random() * 10000) + 1;
-      const endsAt = Date.now() + seconds * 1000;
-      scoreElement.textContent = String(seconds);
-      topElement.classList.add('spinning');
+      const id = roundId;
+      const playerScore = Math.floor(Math.random() * 10000) + 1;
+      const cpuScore = Math.floor(Math.random() * 10000) + 1;
+      const battleSeconds = 8 + Math.floor(Math.random() * 5);
+      const startedAt = performance.now();
+      const playerSeed = Math.random() * Math.PI * 2;
+      const cpuSeed = Math.random() * Math.PI * 2;
+      previousClash = 0;
+
+      scoreElement.textContent = playerScore.toLocaleString();
+      playerTop.classList.add('spinning');
+      cpuTop.classList.add('spinning');
       meterFill.style.width = '100%';
-      status.innerHTML = `発射成功！ ${seconds.toLocaleString()}秒回転<span class="substatus">スコア：${seconds.toLocaleString()}点</span>`;
+      status.innerHTML = 'バトル開始！<span class="substatus">CPUと激突中…</span>';
+      animateBattle(id, startedAt, playerSeed, cpuSeed);
 
-      countdownInterval = setInterval(() => {
-        if (thisRound !== roundId) return;
-        const remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-        status.innerHTML = `バトル中… 残り${remaining.toLocaleString()}秒<span class="substatus">スコア：${seconds.toLocaleString()}点</span>`;
-      }, 1000);
-
-      spinTimeout = setTimeout(() => {
-        if (thisRound !== roundId) return;
-        clearInterval(countdownInterval);
-        topElement.classList.remove('spinning');
+      battleTimeout = setTimeout(() => {
+        if (id !== roundId) return;
+        cancelAnimationFrame(battleFrame);
+        playerTop.classList.remove('spinning');
+        cpuTop.classList.remove('spinning');
         meterFill.style.width = '0%';
-        status.innerHTML = '回転終了！<span class="substatus">もう一度チャレンジ！</span>';
-      }, seconds * 1000);
+        setPosition(playerWrap, .38, .48);
+        setPosition(cpuWrap, .62, .48);
+        const result = playerScore > cpuScore ? '勝利！' : playerScore < cpuScore ? '敗北…' : '引き分け！';
+        const detail = `あなた ${playerScore.toLocaleString()}点 ／ CPU ${cpuScore.toLocaleString()}点`;
+        status.innerHTML = `${result}<span class="substatus">${detail}</span>`;
+      }, battleSeconds * 1000);
     }
 
     button.addEventListener('pointerdown', beginPress);
