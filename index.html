@@ -45,7 +45,7 @@
     .clash { position: absolute; z-index: 4; left: 50%; top: 48%; transform: translate(-50%, -50%) scale(.3); color: #fff1a8; font-size: clamp(32px, 11vw, 66px); font-weight: 1000; font-style: italic; text-shadow: 0 0 15px #ff6d2d, 0 0 28px #ffcf54; opacity: 0; pointer-events: none; }
     .clash.show { animation: clash-pop .55s ease-out; }
     @keyframes clash-pop { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(-12deg); } 35% { opacity: 1; transform: translate(-50%,-50%) scale(1.2) rotate(8deg); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(1.6) rotate(-8deg); } }
-    .status { position: absolute; z-index: 5; bottom: 1%; left: 0; width: 100%; text-align: center; font-weight: 850; font-size: clamp(16px, 4.5vw, 23px); text-shadow: 0 2px 8px #000; }
+    .status { position: absolute; z-index: 5; bottom: 1%; left: 0; width: 100%; text-align: center; font-weight: 850; font-size: clamp(18px, 7vw, 38px); text-shadow: 0 2px 8px #000; }
     .substatus { display: block; margin-top: 4px; color: #bed4ed; font-size: clamp(12px, 3.2vw, 15px); font-weight: 600; }
     .controls { display: grid; gap: 11px; width: min(620px, 100%); margin: 0 auto 6px; }
     .meter { height: 13px; border: 1px solid #ffffff35; background: #ffffff19; border-radius: 999px; overflow: hidden; }
@@ -63,16 +63,15 @@
       <div class="score">あなたのスコア<strong id="score">—</strong></div>
     </header>
     <section id="arena" class="arena" aria-label="CPUと対戦するスピンバトルスタジアム">
-      <div class="stadium" aria-hidden="true"></div>
-      <div class="arena-light" aria-hidden="true"></div>
+      <div class="stadium" aria-hidden="true"></div><div class="arena-light" aria-hidden="true"></div>
       <div id="playerWrap" class="top-wrap"><div id="playerTop" class="top" aria-label="あなたのコマ"></div><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i></div>
       <div id="cpuWrap" class="top-wrap cpu"><div id="cpuTop" class="top" aria-label="CPUのコマ"></div><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i></div>
       <div id="clash" class="clash" aria-hidden="true">CLASH!</div>
-      <div id="status" class="status">CPUとバトル！<span class="substatus">ボタンを押してコマを発射</span></div>
+      <div id="status" class="status">CPUとバトル！<span class="substatus">ボタンを押し続けて、シュートで離そう</span></div>
     </section>
     <div class="controls">
-      <div class="meter" aria-label="発射チャージ"><div id="meterFill" class="meterFill"></div></div>
-      <button id="spinButton" type="button">押してCPUと対戦</button>
+      <div class="meter" aria-label="スコアチャージ"><div id="meterFill" class="meterFill"></div></div>
+      <button id="spinButton" type="button">長押しで対戦スタート！</button>
     </div>
   </main>
   <script>
@@ -85,171 +84,101 @@
     const status = document.getElementById('status');
     const scoreElement = document.getElementById('score');
     const clash = document.getElementById('clash');
-
-    let pressing = false;
-    let startTime = 0;
-    let frameId = null;
-    let battleFrame = null;
-    let battleTimeout = null;
-    let roundId = 0;
-    let previousClash = 0;
-    let playerWaypoints = [];
-    let cpuWaypoints = [];
-    let audioContext = null;
+    let pressing = false, startTime = 0, frameId = null, battleFrame = null, battleTimeout = null;
+    let roundId = 0, previousClash = 0, playerWaypoints = [], cpuWaypoints = [], audioContext = null;
 
     function unlockAudio() {
-      if (!audioContext) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioContext = new AudioContextClass();
-      }
+      if (!audioContext) { const Audio = window.AudioContext || window.webkitAudioContext; if (Audio) audioContext = new Audio(); }
       if (audioContext?.state === 'suspended') audioContext.resume();
     }
-
     function playClang() {
       if (!audioContext || audioContext.state !== 'running') return;
       const now = audioContext.currentTime;
-      [[880, .16], [1320, .10], [1760, .06]].forEach(([frequency, volume]) => {
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-        oscillator.type = 'triangle';
-        oscillator.frequency.setValueAtTime(frequency, now);
-        gain.gain.setValueAtTime(.0001, now);
-        gain.gain.exponentialRampToValueAtTime(volume, now + .008);
-        gain.gain.exponentialRampToValueAtTime(.0001, now + .42);
-        oscillator.connect(gain);
-        gain.connect(audioContext.destination);
-        oscillator.start(now);
-        oscillator.stop(now + .44);
+      [[880,.16],[1320,.10],[1760,.06]].forEach(([frequency, volume]) => {
+        const oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
+        oscillator.type = 'triangle'; oscillator.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(volume, now + .008); gain.gain.exponentialRampToValueAtTime(.0001, now + .42);
+        oscillator.connect(gain); gain.connect(audioContext.destination); oscillator.start(now); oscillator.stop(now + .44);
       });
     }
-
-    function setPosition(element, x, y) {
-      element.style.left = `${x * 100}%`;
-      element.style.top = `${y * 100}%`;
-    }
-
+    function setPosition(element, x, y) { element.style.left = `${x * 100}%`; element.style.top = `${y * 100}%`; }
     function makeWaypoints() {
-      const points = [];
-      for (let i = 0; i < 7; i++) points.push({ x: .30 + Math.random() * .40, y: .43 + Math.random() * .20, duration: 450 + Math.random() * 900 });
-      return points;
+      return Array.from({ length: 7 }, () => ({ x: .30 + Math.random() * .40, y: .43 + Math.random() * .20, duration: 450 + Math.random() * 900 }));
     }
-
     function positionAlongPath(element, path, elapsed) {
-      let time = elapsed;
-      let index = 0;
+      let time = elapsed, index = 0;
       while (time > path[index].duration) { time -= path[index].duration; index = (index + 1) % path.length; }
-      const from = path[index];
-      const to = path[(index + 1) % path.length];
-      const t = time / from.duration;
-      const eased = t * t * (3 - 2 * t);
-      const x = from.x + (to.x - from.x) * eased;
-      const y = from.y + (to.y - from.y) * eased;
-      setPosition(element, x, y);
-      return { x, y };
+      const from = path[index], to = path[(index + 1) % path.length], t = time / from.duration, eased = t * t * (3 - 2 * t);
+      const x = from.x + (to.x - from.x) * eased, y = from.y + (to.y - from.y) * eased;
+      setPosition(element, x, y); return { x, y };
     }
-
-    function updateMeter() {
+    function getTiming(elapsed) {
+      if (elapsed < 1000) return { text: '3', multiplier: .5, label: '早押し：0.5倍' };
+      if (elapsed < 2000) return { text: '2', multiplier: .5, label: '早押し：0.5倍' };
+      if (elapsed < 3000) return { text: '1', multiplier: 1, label: 'ナイス！：1倍' };
+      if (elapsed < 3800) return { text: 'シュート！', multiplier: 2, label: 'ジャスト！：2倍' };
+      return { text: 'チャージ中…', multiplier: .5, label: 'タイミング後：0.5倍' };
+    }
+    function updateCountdown() {
       if (!pressing) return;
-      meterFill.style.width = `${Math.min((performance.now() - startTime) / 3000, 1) * 100}%`;
-      frameId = requestAnimationFrame(updateMeter);
+      const elapsed = performance.now() - startTime, timing = getTiming(elapsed);
+      const base = Math.min(10000, 1 + Math.floor(elapsed));
+      meterFill.style.width = `${base / 100}%`;
+      scoreElement.textContent = String(Math.min(20000, Math.max(1, Math.round(base * timing.multiplier))));
+      status.innerHTML = `${timing.text}<span class="substatus">${timing.label}　チャージ ${base.toLocaleString()} / 10,000</span>`;
+      frameId = requestAnimationFrame(updateCountdown);
     }
-
     function animateBattle(id, startedAt) {
       if (id !== roundId) return;
       const elapsed = performance.now() - startedAt;
-      const playerPos = positionAlongPath(playerWrap, playerWaypoints, elapsed);
-      const cpuPos = positionAlongPath(cpuWrap, cpuWaypoints, elapsed);
-      const distance = Math.hypot(playerPos.x - cpuPos.x, playerPos.y - cpuPos.y);
-      if (distance < .105 && performance.now() - previousClash > 900) {
-        previousClash = performance.now();
-        playClang();
-        clash.classList.remove('show');
-        void clash.offsetWidth;
-        clash.classList.add('show');
+      const p = positionAlongPath(playerWrap, playerWaypoints, elapsed), c = positionAlongPath(cpuWrap, cpuWaypoints, elapsed);
+      if (Math.hypot(p.x - c.x, p.y - c.y) < .105 && performance.now() - previousClash > 900) {
+        previousClash = performance.now(); playClang(); clash.classList.remove('show'); void clash.offsetWidth; clash.classList.add('show');
       }
       battleFrame = requestAnimationFrame(() => animateBattle(id, startedAt));
     }
-
     function clearEffects() {
-      [playerWrap, cpuWrap].forEach(wrap => {
-        wrap.classList.remove('burst', 'over');
-        wrap.style.removeProperty('--fly-x');
-        wrap.style.removeProperty('--fly-y');
-      });
-      playerTop.classList.remove('spinning');
-      cpuTop.classList.remove('spinning');
-      clash.classList.remove('show');
+      [playerWrap, cpuWrap].forEach(w => { w.classList.remove('burst','over'); w.style.removeProperty('--fly-x'); w.style.removeProperty('--fly-y'); });
+      playerTop.classList.remove('spinning'); cpuTop.classList.remove('spinning'); clash.classList.remove('show');
     }
-
     function beginPress(event) {
-      event.preventDefault();
-      if (pressing) return;
-      unlockAudio();
-      pressing = true;
-      startTime = performance.now();
-      roundId++;
-      clearTimeout(battleTimeout);
-      cancelAnimationFrame(battleFrame);
-      clearEffects();
-      scoreElement.textContent = '—';
-      setPosition(playerWrap, .36, .54);
-      setPosition(cpuWrap, .64, .54);
-      status.innerHTML = '発射準備中…<span class="substatus">CPUが待ち構えている！</span>';
-      button.setPointerCapture?.(event.pointerId);
-      updateMeter();
+      event.preventDefault(); if (pressing) return;
+      unlockAudio(); pressing = true; startTime = performance.now(); roundId++;
+      clearTimeout(battleTimeout); cancelAnimationFrame(battleFrame); clearEffects();
+      scoreElement.textContent = '1'; setPosition(playerWrap,.36,.54); setPosition(cpuWrap,.64,.54);
+      button.setPointerCapture?.(event.pointerId); updateCountdown();
     }
-
     function endPress(event) {
-      if (event) event.preventDefault();
-      if (!pressing) return;
-      pressing = false;
-      cancelAnimationFrame(frameId);
-      const id = roundId;
-      const playerScore = Math.floor(Math.random() * 10000) + 1;
-      const cpuScore = Math.floor(Math.random() * 10000) + 1;
-      const battleSeconds = 7 + Math.floor(Math.random() * 3);
-      const startedAt = performance.now();
-      playerWaypoints = makeWaypoints();
-      cpuWaypoints = makeWaypoints();
-      previousClash = 0;
-      scoreElement.textContent = playerScore.toLocaleString();
-      playerTop.classList.add('spinning');
-      cpuTop.classList.add('spinning');
-      meterFill.style.width = '100%';
-      status.innerHTML = 'バトル開始！<span class="substatus">CPUのコマと激突！</span>';
+      if (event) event.preventDefault(); if (!pressing) return;
+      pressing = false; cancelAnimationFrame(frameId);
+      const id = roundId, heldMs = performance.now() - startTime, timing = getTiming(heldMs);
+      const baseScore = Math.min(10000, 1 + Math.floor(heldMs));
+      const playerScore = Math.max(1, Math.min(20000, Math.round(baseScore * timing.multiplier)));
+      const cpuScore = Math.floor(Math.random() * 20000) + 1;
+      const battleSeconds = 7 + Math.floor(Math.random() * 3), startedAt = performance.now();
+      playerWaypoints = makeWaypoints(); cpuWaypoints = makeWaypoints(); previousClash = 0;
+      scoreElement.textContent = playerScore.toLocaleString(); playerTop.classList.add('spinning'); cpuTop.classList.add('spinning'); meterFill.style.width = '100%';
+      status.innerHTML = `シュート！ ${timing.multiplier}倍<span class="substatus">スコア ${playerScore.toLocaleString()}　対 CPU ${cpuScore.toLocaleString()}</span>`;
       animateBattle(id, startedAt);
-
       battleTimeout = setTimeout(() => {
-        if (id !== roundId) return;
-        cancelAnimationFrame(battleFrame);
+        if (id !== roundId) return; cancelAnimationFrame(battleFrame);
         const playerWins = playerScore === cpuScore ? Math.random() < .5 : playerScore > cpuScore;
-        const winnerWrap = playerWins ? playerWrap : cpuWrap;
-        const loserWrap = playerWins ? cpuWrap : playerWrap;
-        const winnerTop = playerWins ? playerTop : cpuTop;
-        const loserTop = playerWins ? cpuTop : playerTop;
-        const winnerName = playerWins ? 'あなた' : 'CPU';
-        const loserName = playerWins ? 'CPU' : 'あなた';
-        const finishType = Math.floor(Math.random() * 3);
-        const scoreDetail = `あなた ${playerScore.toLocaleString()}点 ／ CPU ${cpuScore.toLocaleString()}点`;
+        const loserWrap = playerWins ? cpuWrap : playerWrap, winnerTop = playerWins ? playerTop : cpuTop, loserTop = playerWins ? cpuTop : playerTop;
+        const winnerName = playerWins ? 'あなた' : 'CPU', loserName = playerWins ? 'CPU' : 'あなた';
+        const finishType = Math.floor(Math.random() * 3), detail = `あなた ${playerScore.toLocaleString()}点 ／ CPU ${cpuScore.toLocaleString()}点`;
         meterFill.style.width = '0%';
         if (finishType === 0) {
-          loserTop.classList.remove('spinning');
-          loserWrap.classList.add('burst');
-          status.innerHTML = `${winnerName}の勝ち！ バースト！<span class="substatus">${loserName}のコマが分解！ ${scoreDetail}</span>`;
+          loserTop.classList.remove('spinning'); loserWrap.classList.add('burst');
+          status.innerHTML = `${winnerName}の勝ち！ バースト！<span class="substatus">${loserName}のコマが分解！ ${detail}</span>`;
         } else if (finishType === 1) {
-          loserTop.classList.remove('spinning');
-          loserWrap.style.setProperty('--fly-x', loserWrap === playerWrap ? '-115vw' : '115vw');
-          loserWrap.style.setProperty('--fly-y', '-35vh');
-          loserWrap.classList.add('over');
-          status.innerHTML = `${winnerName}の勝ち！ オーバーフィニッシュ！<span class="substatus">${loserName}のコマがスタジアム外へ！ ${scoreDetail}</span>`;
+          loserTop.classList.remove('spinning'); loserWrap.style.setProperty('--fly-x', loserWrap === playerWrap ? '-115vw' : '115vw'); loserWrap.style.setProperty('--fly-y','-35vh'); loserWrap.classList.add('over');
+          status.innerHTML = `${winnerName}の勝ち！ オーバーフィニッシュ！<span class="substatus">${loserName}のコマがスタジアム外へ！ ${detail}</span>`;
         } else {
-          loserTop.classList.remove('spinning');
-          winnerTop.classList.add('spinning');
-          status.innerHTML = `${winnerName}の勝ち！ スタミナフィニッシュ！<span class="substatus">勝者は回転中、${loserName}は停止！ ${scoreDetail}</span>`;
+          loserTop.classList.remove('spinning'); winnerTop.classList.add('spinning');
+          status.innerHTML = `${winnerName}の勝ち！ スタミナフィニッシュ！<span class="substatus">勝者は回転中、${loserName}は停止！ ${detail}</span>`;
         }
       }, battleSeconds * 1000);
     }
-
     button.addEventListener('pointerdown', beginPress);
     button.addEventListener('pointerup', endPress);
     button.addEventListener('pointercancel', endPress);
