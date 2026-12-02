@@ -62,28 +62,19 @@
       <h1>スピンバトル・アリーナ</h1>
       <div class="score">あなたのスコア<strong id="score">—</strong></div>
     </header>
-
     <section id="arena" class="arena" aria-label="CPUと対戦するスピンバトルスタジアム">
       <div class="stadium" aria-hidden="true"></div>
       <div class="arena-light" aria-hidden="true"></div>
-      <div id="playerWrap" class="top-wrap">
-        <div id="playerTop" class="top" aria-label="あなたのコマ"></div>
-        <i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i>
-      </div>
-      <div id="cpuWrap" class="top-wrap cpu">
-        <div id="cpuTop" class="top" aria-label="CPUのコマ"></div>
-        <i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i>
-      </div>
+      <div id="playerWrap" class="top-wrap"><div id="playerTop" class="top" aria-label="あなたのコマ"></div><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i></div>
+      <div id="cpuWrap" class="top-wrap cpu"><div id="cpuTop" class="top" aria-label="CPUのコマ"></div><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i></div>
       <div id="clash" class="clash" aria-hidden="true">CLASH!</div>
       <div id="status" class="status">CPUとバトル！<span class="substatus">ボタンを押してコマを発射</span></div>
     </section>
-
     <div class="controls">
       <div class="meter" aria-label="発射チャージ"><div id="meterFill" class="meterFill"></div></div>
       <button id="spinButton" type="button">押してCPUと対戦</button>
     </div>
   </main>
-
   <script>
     const playerWrap = document.getElementById('playerWrap');
     const cpuWrap = document.getElementById('cpuWrap');
@@ -104,6 +95,33 @@
     let previousClash = 0;
     let playerWaypoints = [];
     let cpuWaypoints = [];
+    let audioContext = null;
+
+    function unlockAudio() {
+      if (!audioContext) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioContext = new AudioContextClass();
+      }
+      if (audioContext?.state === 'suspended') audioContext.resume();
+    }
+
+    function playClang() {
+      if (!audioContext || audioContext.state !== 'running') return;
+      const now = audioContext.currentTime;
+      [[880, .16], [1320, .10], [1760, .06]].forEach(([frequency, volume]) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = 'triangle';
+        oscillator.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + .008);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + .42);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(now);
+        oscillator.stop(now + .44);
+      });
+    }
 
     function setPosition(element, x, y) {
       element.style.left = `${x * 100}%`;
@@ -112,19 +130,14 @@
 
     function makeWaypoints() {
       const points = [];
-      for (let i = 0; i < 7; i++) {
-        points.push({ x: .30 + Math.random() * .40, y: .43 + Math.random() * .20, duration: 450 + Math.random() * 900 });
-      }
+      for (let i = 0; i < 7; i++) points.push({ x: .30 + Math.random() * .40, y: .43 + Math.random() * .20, duration: 450 + Math.random() * 900 });
       return points;
     }
 
     function positionAlongPath(element, path, elapsed) {
       let time = elapsed;
       let index = 0;
-      while (time > path[index].duration) {
-        time -= path[index].duration;
-        index = (index + 1) % path.length;
-      }
+      while (time > path[index].duration) { time -= path[index].duration; index = (index + 1) % path.length; }
       const from = path[index];
       const to = path[(index + 1) % path.length];
       const t = time / from.duration;
@@ -137,8 +150,7 @@
 
     function updateMeter() {
       if (!pressing) return;
-      const charge = Math.min((performance.now() - startTime) / 3000, 1);
-      meterFill.style.width = `${charge * 100}%`;
+      meterFill.style.width = `${Math.min((performance.now() - startTime) / 3000, 1) * 100}%`;
       frameId = requestAnimationFrame(updateMeter);
     }
 
@@ -150,6 +162,7 @@
       const distance = Math.hypot(playerPos.x - cpuPos.x, playerPos.y - cpuPos.y);
       if (distance < .105 && performance.now() - previousClash > 900) {
         previousClash = performance.now();
+        playClang();
         clash.classList.remove('show');
         void clash.offsetWidth;
         clash.classList.add('show');
@@ -171,6 +184,7 @@
     function beginPress(event) {
       event.preventDefault();
       if (pressing) return;
+      unlockAudio();
       pressing = true;
       startTime = performance.now();
       roundId++;
@@ -198,7 +212,6 @@
       playerWaypoints = makeWaypoints();
       cpuWaypoints = makeWaypoints();
       previousClash = 0;
-
       scoreElement.textContent = playerScore.toLocaleString();
       playerTop.classList.add('spinning');
       cpuTop.classList.add('spinning');
@@ -219,15 +232,13 @@
         const finishType = Math.floor(Math.random() * 3);
         const scoreDetail = `あなた ${playerScore.toLocaleString()}点 ／ CPU ${cpuScore.toLocaleString()}点`;
         meterFill.style.width = '0%';
-
         if (finishType === 0) {
           loserTop.classList.remove('spinning');
           loserWrap.classList.add('burst');
           status.innerHTML = `${winnerName}の勝ち！ バースト！<span class="substatus">${loserName}のコマが分解！ ${scoreDetail}</span>`;
         } else if (finishType === 1) {
           loserTop.classList.remove('spinning');
-          const flyX = loserWrap === playerWrap ? '-115vw' : '115vw';
-          loserWrap.style.setProperty('--fly-x', flyX);
+          loserWrap.style.setProperty('--fly-x', loserWrap === playerWrap ? '-115vw' : '115vw');
           loserWrap.style.setProperty('--fly-y', '-35vh');
           loserWrap.classList.add('over');
           status.innerHTML = `${winnerName}の勝ち！ オーバーフィニッシュ！<span class="substatus">${loserName}のコマがスタジアム外へ！ ${scoreDetail}</span>`;
