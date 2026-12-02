@@ -72,6 +72,8 @@
       startTime = performance.now();
       heldTime = 0;
       topElement.classList.remove('spinning');
+      score = 0;
+      scoreElement.textContent = '0';
       status.textContent = '力をためている…';
       button.setPointerCapture?.(event.pointerId);
       updateMeter();
@@ -96,6 +98,8 @@
       if (seconds < 0.15) {
         meterFill.style.width = '0%';
         status.textContent = 'もう少し長く押そう！';
+        score = 0;
+        scoreElement.textContent = '0';
         return;
       }
 
@@ -103,20 +107,17 @@
       topElement.style.setProperty('--speed', `${duration}s`);
       topElement.classList.add('spinning');
       const points = Math.floor(100 + seconds * 200);
-      score += points;
+      score = points;
       scoreElement.textContent = score;
       status.textContent = `${seconds.toFixed(1)}秒回転！ +${points}`;
       meterFill.style.width = '100%';
 
-      topElement.addEventListener('animationiteration', stopSpin, { once: true });
       setTimeout(() => {
         topElement.classList.remove('spinning');
         meterFill.style.width = '0%';
         status.textContent = 'もう一度チャレンジ！';
       }, Math.round(seconds * 1000 + 500));
     }
-
-    function stopSpin() {}
 
     button.addEventListener('pointerdown', beginPress);
     button.addEventListener('pointerup', endPress);
@@ -126,4 +127,3 @@
   </script>
 </body>
 </html>
-
