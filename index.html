@@ -85,7 +85,7 @@
     const scoreElement = document.getElementById('score');
     const clash = document.getElementById('clash');
     let pressing = false, startTime = 0, frameId = null, battleFrame = null, battleTimeout = null;
-    let roundId = 0, previousClash = 0, playerWaypoints = [], cpuWaypoints = [], audioContext = null;
+    let roundId = 0, previousClash = 0, playerWaypoints = [], cpuWaypoints = [], audioContext = null, lastCue = '';
 
     function unlockAudio() {
       if (!audioContext) { const Audio = window.AudioContext || window.webkitAudioContext; if (Audio) audioContext = new Audio(); }
@@ -101,6 +101,22 @@
         oscillator.connect(gain); gain.connect(audioContext.destination); oscillator.start(now); oscillator.stop(now + .44);
       });
     }
+    function playCountdownCue(cue) {
+      if (!audioContext || audioContext.state !== 'running') return;
+      const now = audioContext.currentTime;
+      const isShoot = cue === 'シュート！';
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = isShoot ? 'sawtooth' : 'square';
+      const frequency = isShoot ? 1046 : ({ '3': 523, '2': 659, '1': 784 }[cue] || 523);
+      oscillator.frequency.setValueAtTime(frequency, now);
+      if (isShoot) oscillator.frequency.exponentialRampToValueAtTime(1568, now + .16);
+      gain.gain.setValueAtTime(.0001, now);
+      gain.gain.exponentialRampToValueAtTime(isShoot ? .22 : .12, now + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + (isShoot ? .34 : .16));
+      oscillator.connect(gain); gain.connect(audioContext.destination);
+      oscillator.start(now); oscillator.stop(now + (isShoot ? .36 : .18));
+    }
     function setPosition(element, x, y) { element.style.left = `${x * 100}%`; element.style.top = `${y * 100}%`; }
     function makeWaypoints() {
       return Array.from({ length: 7 }, () => ({ x: .30 + Math.random() * .40, y: .43 + Math.random() * .20, duration: 450 + Math.random() * 900 }));
@@ -113,15 +129,16 @@
       setPosition(element, x, y); return { x, y };
     }
     function getTiming(elapsed) {
-      if (elapsed < 1000) return { text: '3', multiplier: .5, label: '早押し：0.5倍' };
-      if (elapsed < 2000) return { text: '2', multiplier: .5, label: '早押し：0.5倍' };
-      if (elapsed < 3000) return { text: '1', multiplier: 1, label: 'ナイス！：1倍' };
-      if (elapsed < 3800) return { text: 'シュート！', multiplier: 2, label: 'ジャスト！：2倍' };
-      return { text: 'チャージ中…', multiplier: .5, label: 'タイミング後：0.5倍' };
+      if (elapsed < 1000) return { text: '3', cue: '3', multiplier: .5, label: '早押し：0.5倍' };
+      if (elapsed < 2000) return { text: '2', cue: '2', multiplier: .5, label: '早押し：0.5倍' };
+      if (elapsed < 3000) return { text: '1', cue: '1', multiplier: 1, label: 'ナイス！：1倍' };
+      if (elapsed < 3800) return { text: 'シュート！', cue: 'シュート！', multiplier: 2, label: 'ジャスト！：2倍' };
+      return { text: 'チャージ中…', cue: 'チャージ中…', multiplier: .5, label: 'タイミング後：0.5倍' };
     }
     function updateCountdown() {
       if (!pressing) return;
       const elapsed = performance.now() - startTime, timing = getTiming(elapsed);
+      if (timing.cue !== lastCue) { lastCue = timing.cue; if (lastCue !== 'チャージ中…') playCountdownCue(lastCue); }
       const base = Math.min(10000, 1 + Math.floor(elapsed));
       meterFill.style.width = `${base / 100}%`;
       scoreElement.textContent = String(Math.min(20000, Math.max(1, Math.round(base * timing.multiplier))));
@@ -143,7 +160,7 @@
     }
     function beginPress(event) {
       event.preventDefault(); if (pressing) return;
-      unlockAudio(); pressing = true; startTime = performance.now(); roundId++;
+      unlockAudio(); pressing = true; startTime = performance.now(); lastCue = ''; roundId++;
       clearTimeout(battleTimeout); cancelAnimationFrame(battleFrame); clearEffects();
       scoreElement.textContent = '1'; setPosition(playerWrap,.36,.54); setPosition(cpuWrap,.64,.54);
       button.setPointerCapture?.(event.pointerId); updateCountdown();
@@ -158,14 +175,14 @@
       const battleSeconds = 7 + Math.floor(Math.random() * 3), startedAt = performance.now();
       playerWaypoints = makeWaypoints(); cpuWaypoints = makeWaypoints(); previousClash = 0;
       scoreElement.textContent = playerScore.toLocaleString(); playerTop.classList.add('spinning'); cpuTop.classList.add('spinning'); meterFill.style.width = '100%';
-      status.innerHTML = `シュート！ ${timing.multiplier}倍<span class="substatus">スコア ${playerScore.toLocaleString()}　対 CPU ${cpuScore.toLocaleString()}</span>`;
+      status.innerHTML = `シュート！ ${timing.multiplier}倍<span class="substatus">あなたのスコア ${playerScore.toLocaleString()}</span>`;
       animateBattle(id, startedAt);
       battleTimeout = setTimeout(() => {
         if (id !== roundId) return; cancelAnimationFrame(battleFrame);
         const playerWins = playerScore === cpuScore ? Math.random() < .5 : playerScore > cpuScore;
         const loserWrap = playerWins ? cpuWrap : playerWrap, winnerTop = playerWins ? playerTop : cpuTop, loserTop = playerWins ? cpuTop : playerTop;
         const winnerName = playerWins ? 'あなた' : 'CPU', loserName = playerWins ? 'CPU' : 'あなた';
-        const finishType = Math.floor(Math.random() * 3), detail = `あなた ${playerScore.toLocaleString()}点 ／ CPU ${cpuScore.toLocaleString()}点`;
+        const finishType = Math.floor(Math.random() * 3), detail = `あなたのスコア ${playerScore.toLocaleString()}点`;
         meterFill.style.width = '0%';
         if (finishType === 0) {
           loserTop.classList.remove('spinning'); loserWrap.classList.add('burst');
