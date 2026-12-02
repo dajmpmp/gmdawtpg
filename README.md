@@ -1,2 +1,1 @@
-# gmdawtpg
-スマホ対応のタッチ操作でコマを回すブラウザゲーム
+This repository contains a mobile-friendly browser game. Open `index.html` in a browser or enable GitHub Pages.

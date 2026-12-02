@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#111827" />
+  <title>コマ回しチャレンジ</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; min-height: 100svh; overflow: hidden; background: radial-gradient(circle at 50% 30%, #26344f, #090d18 72%); color: #fff; }
+    .game { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; align-items: center; padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); }
+    header { display: flex; justify-content: space-between; align-items: center; width: min(620px, 100%); margin: 12px auto 0; }
+    h1 { margin: 0; font-size: clamp(18px, 5vw, 28px); }
+    .score { text-align: right; }
+    .score strong { display: block; font-size: clamp(24px, 8vw, 44px); color: #ffd166; line-height: 1; }
+    .arena { position: relative; height: min(54svh, 520px); display: grid; place-items: center; touch-action: none; }
+    .shadow { position: absolute; width: 180px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.45); filter: blur(5px); transform: translateY(122px); }
+    .top { position: relative; width: 210px; height: 210px; border-radius: 50%; background: conic-gradient(from 0deg, #ff4d6d, #ffd166, #06d6a0, #4cc9f0, #b5179e, #ff4d6d); box-shadow: inset 0 0 0 18px rgba(255,255,255,.18), inset 0 0 28px rgba(0,0,0,.35), 0 18px 30px rgba(0,0,0,.38); will-change: transform; }
+    .top::before { content: ""; position: absolute; inset: 50%; width: 48px; height: 48px; border: 8px solid #f8fafc; border-radius: 50%; background: #1f2937; transform: translate(-50%, -50%); box-shadow: 0 5px 12px rgba(0,0,0,.45); }
+    .top::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 102px; border-radius: 8px; background: #fff; transform-origin: 50% 0; transform: translate(-50%, -102px); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+    .top.spinning { animation: spin var(--speed) linear infinite; }
+    @keyframes spin { to { transform: rotate(1440deg); } }
+    .status { position: absolute; bottom: 0; font-weight: 800; font-size: clamp(18px, 5vw, 25px); text-shadow: 0 2px 8px #000; }
+    .controls { display: grid; gap: 10px; width: min(620px, 100%); margin: 0 auto 12px; }
+    button { width: 100%; min-height: 76px; border: 0; border-radius: 22px; color: #111827; background: linear-gradient(180deg, #ffe6a7, #ffc857); font-size: clamp(20px, 6vw, 28px); font-weight: 900; box-shadow: 0 8px 0 #c58b29, 0 12px 24px rgba(0,0,0,.28); user-select: none; touch-action: none; }
+    button:active { transform: translateY(5px); box-shadow: 0 3px 0 #c58b29; }
+    .meter { height: 14px; background: rgba(255,255,255,.13); border-radius: 999px; overflow: hidden; }
+    .meterFill { height: 100%; width: 0%; background: linear-gradient(90deg,#06d6a0,#ffd166,#ef476f); transition: width 50ms linear; }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header>
+      <h1>コマ回しチャレンジ</h1>
+      <div class="score">スコア<strong id="score">0</strong></div>
+    </header>
+
+    <section class="arena" aria-label="コマの回転ゲーム">
+      <div class="shadow"></div>
+      <div id="top" class="top"></div>
+      <div id="status" class="status">押して力をためて！</div>
+    </section>
+
+    <div class="controls">
+      <div class="meter"><div id="meterFill" class="meterFill"></div></div>
+      <button id="spinButton" type="button">指で押して回す</button>
+    </div>
+  </main>
+
+  <script>
+    const topElement = document.getElementById('top');
+    const button = document.getElementById('spinButton');
+    const meterFill = document.getElementById('meterFill');
+    const status = document.getElementById('status');
+    const scoreElement = document.getElementById('score');
+
+    let pressing = false;
+    let startTime = 0;
+    let heldTime = 0;
+    let score = 0;
+    let frameId = null;
+
+    function heldToSeconds(ms) {
+      return Math.min(ms, 3000) / 1000;
+    }
+
+    function beginPress(event) {
+      event.preventDefault();
+      if (pressing) return;
+      pressing = true;
+      startTime = performance.now();
+      heldTime = 0;
+      topElement.classList.remove('spinning');
+      status.textContent = '力をためている…';
+      button.setPointerCapture?.(event.pointerId);
+      updateMeter();
+    }
+
+    function updateMeter() {
+      if (!pressing) return;
+      heldTime = performance.now() - startTime;
+      const ratio = Math.min(heldTime / 3000, 1);
+      meterFill.style.width = `${ratio * 100}%`;
+      frameId = requestAnimationFrame(updateMeter);
+    }
+
+    function endPress(event) {
+      if (event) event.preventDefault();
+      if (!pressing) return;
+      pressing = false;
+      cancelAnimationFrame(frameId);
+      heldTime = performance.now() - startTime;
+      const seconds = heldToSeconds(heldTime);
+
+      if (seconds < 0.15) {
+        meterFill.style.width = '0%';
+        status.textContent = 'もう少し長く押そう！';
+        return;
+      }
+
+      const duration = 0.18 + seconds * 1.7;
+      topElement.style.setProperty('--speed', `${duration}s`);
+      topElement.classList.add('spinning');
+      const points = Math.floor(100 + seconds * 200);
+      score += points;
+      scoreElement.textContent = score;
+      status.textContent = `${seconds.toFixed(1)}秒回転！ +${points}`;
+      meterFill.style.width = '100%';
+
+      topElement.addEventListener('animationiteration', stopSpin, { once: true });
+      setTimeout(() => {
+        topElement.classList.remove('spinning');
+        meterFill.style.width = '0%';
+        status.textContent = 'もう一度チャレンジ！';
+      }, Math.round(seconds * 1000 + 500));
+    }
+
+    function stopSpin() {}
+
+    button.addEventListener('pointerdown', beginPress);
+    button.addEventListener('pointerup', endPress);
+    button.addEventListener('pointercancel', endPress);
+    button.addEventListener('lostpointercapture', endPress);
+    document.addEventListener('contextmenu', event => event.preventDefault());
+  </script>
+</body>
+</html>
+
