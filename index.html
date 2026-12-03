@@ -14,7 +14,7 @@
     h1 { margin: 0; font-size: clamp(17px, 4.7vw, 27px); letter-spacing: .03em; }
     .score { text-align: right; white-space: nowrap; color: #c9d5e8; font-size: 13px; }
     .score strong { display: block; color: #ffd166; font-size: clamp(27px, 8vw, 44px); line-height: 1.05; font-variant-numeric: tabular-nums; text-shadow: 0 2px 14px #ff9f1c66; }
-    .arena { position: relative; width: min(680px, 100%); height: min(59svh, 560px); margin: auto; perspective: 900px; touch-action: none; }
+    .arena { position: relative; width: min(680px, 100%); height: min(59svh, 560px); margin: auto; perspective: 900px; touch-action: none; overflow: visible; }
     .stadium { position: absolute; width: min(88vw, 500px); aspect-ratio: 1.42; top: 50%; left: 50%; transform: translate(-50%, -43%) rotateX(54deg); border-radius: 50%; background: linear-gradient(145deg, #66768d 0%, #27354b 15%, #0c1422 24%, #172338 67%, #080d17 100%); box-shadow: 0 35px 36px #0009, inset 0 7px 10px #ffffff42, inset 0 -18px 24px #000b; }
     .stadium::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; border: 10px solid #e8a82d; background: radial-gradient(ellipse at 50% 43%, #263a59 0%, #17253b 50%, #0b1321 100%); box-shadow: inset 0 8px 18px #000b, 0 0 0 5px #3a4b64, 0 0 0 10px #101a2a; }
     .stadium::after { content: "SPIN ARENA"; position: absolute; bottom: 10%; left: 50%; transform: translateX(-50%); color: #ffe2a1; font-size: clamp(9px, 2.4vw, 13px); font-weight: 1000; letter-spacing: .28em; text-shadow: 0 2px 5px #000; }
@@ -45,14 +45,18 @@
     .clash { position: absolute; z-index: 4; left: 50%; top: 48%; transform: translate(-50%, -50%) scale(.3); color: #fff1a8; font-size: clamp(32px, 11vw, 66px); font-weight: 1000; font-style: italic; text-shadow: 0 0 15px #ff6d2d, 0 0 28px #ffcf54; opacity: 0; pointer-events: none; }
     .clash.show { animation: clash-pop .55s ease-out; }
     @keyframes clash-pop { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(-12deg); } 35% { opacity: 1; transform: translate(-50%,-50%) scale(1.2) rotate(8deg); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(1.6) rotate(-8deg); } }
-    .status { position: absolute; z-index: 5; bottom: 1%; left: 0; width: 100%; text-align: center; font-weight: 850; font-size: clamp(18px, 7vw, 38px); text-shadow: 0 2px 8px #000; }
+    .status { position: absolute; z-index: 5; bottom: 1%; left: 0; width: 100%; text-align: center; font-weight: 850; font-size: clamp(18px, 7vw, 38px); text-shadow: 0 2px 8px #000; pointer-events: none; }
     .substatus { display: block; margin-top: 4px; color: #bed4ed; font-size: clamp(12px, 3.2vw, 15px); font-weight: 600; }
+    .joystick { display: none; position: absolute; z-index: 8; left: 5%; bottom: 17%; width: clamp(92px, 27vw, 122px); aspect-ratio: 1; border: 2px solid #d8ecff77; border-radius: 50%; background: #10233bbd; box-shadow: inset 0 0 20px #0008, 0 4px 12px #0008; touch-action: none; }
+    .joystick.visible { display: block; }
+    .joystick::after { content: "操作"; position: absolute; inset: 0; display: grid; place-items: center; color: #d7e8ff7a; font-size: 12px; font-weight: 800; pointer-events: none; }
+    .stick { position: absolute; z-index: 1; left: 50%; top: 50%; width: 44%; aspect-ratio: 1; border: 2px solid #fff9; border-radius: 50%; background: linear-gradient(145deg,#ffe6a1,#df9b32); box-shadow: 0 3px 9px #0008, inset 0 2px 4px #fff; transform: translate(-50%,-50%); pointer-events: none; }
     .controls { display: grid; gap: 11px; width: min(620px, 100%); margin: 0 auto 6px; }
     .meter { height: 13px; border: 1px solid #ffffff35; background: #ffffff19; border-radius: 999px; overflow: hidden; }
     .meterFill { height: 100%; width: 0%; background: linear-gradient(90deg, #06d6a0, #ffd166, #ef476f); transition: width 50ms linear; }
     button { width: 100%; min-height: 72px; border: 1px solid #fff9; border-radius: 20px; color: #182133; background: linear-gradient(180deg, #fff0bc, #ffc857 70%, #e99b2b); font-size: clamp(19px, 5.5vw, 26px); font-weight: 950; box-shadow: 0 7px 0 #985d20, 0 12px 25px #0006, inset 0 2px 2px #fff; user-select: none; touch-action: none; }
     button:active { transform: translateY(5px); box-shadow: 0 2px 0 #985d20, inset 0 2px 2px #fff; }
-    @media (max-height: 650px) { .arena { height: 53svh; } button { min-height: 60px; } }
+    @media (max-height: 650px) { .arena { height: 53svh; } button { min-height: 60px; } .joystick { bottom: 20%; } }
     @media (prefers-reduced-motion: reduce) { .top.spinning { animation-duration: 1.2s; } }
   </style>
 </head>
@@ -64,22 +68,22 @@
       <div id="playerWrap" class="top-wrap"><div id="playerTop" class="top" aria-label="あなたのコマ"></div><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i></div>
       <div id="cpuWrap" class="top-wrap cpu"><div id="cpuTop" class="top" aria-label="CPUのコマ"></div><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i><i class="burst-piece"></i></div>
       <div id="clash" class="clash" aria-hidden="true">CLASH!</div>
-      <div id="status" class="status">CPUとバトル！<span class="substatus">ボタンを押し続けて、シュートで離そう</span></div>
+      <div id="joystick" class="joystick" aria-label="コマの移動スティック"><div id="stick" class="stick"></div></div>
+      <div id="status" class="status">CPUとバトル！<span class="substatus">ボタン長押しでシュート</span></div>
     </section>
     <div class="controls"><div class="meter" aria-label="スコアチャージ"><div id="meterFill" class="meterFill"></div></div><button id="spinButton" type="button">長押しで対戦スタート！</button></div>
   </main>
   <script>
-    const playerWrap = document.getElementById('playerWrap');
-    const cpuWrap = document.getElementById('cpuWrap');
-    const playerTop = document.getElementById('playerTop');
-    const cpuTop = document.getElementById('cpuTop');
-    const button = document.getElementById('spinButton');
-    const meterFill = document.getElementById('meterFill');
-    const status = document.getElementById('status');
-    const scoreElement = document.getElementById('score');
-    const clash = document.getElementById('clash');
+    const playerWrap = document.getElementById('playerWrap'), cpuWrap = document.getElementById('cpuWrap');
+    const playerTop = document.getElementById('playerTop'), cpuTop = document.getElementById('cpuTop');
+    const button = document.getElementById('spinButton'), meterFill = document.getElementById('meterFill');
+    const status = document.getElementById('status'), scoreElement = document.getElementById('score');
+    const clash = document.getElementById('clash'), arena = document.getElementById('arena');
+    const joystick = document.getElementById('joystick'), stick = document.getElementById('stick');
     let pressing = false, startTime = 0, frameId = null, battleFrame = null, battleTimeout = null;
-    let roundId = 0, previousClash = 0, playerWaypoints = [], cpuWaypoints = [], audioContext = null, lastCue = '';
+    let roundId = 0, previousClash = 0, audioContext = null, lastCue = '';
+    let player = { x: .36, y: .54, vx: 0, vy: 0 }, cpu = { x: .64, y: .54, vx: 0, vy: 0 };
+    let joystickPointer = null, stickVector = { x: 0, y: 0 }, lastBattleTime = 0, lastHit = 0, battleActive = false;
 
     function unlockAudio() {
       if (!audioContext) { const Audio = window.AudioContext || window.webkitAudioContext; if (Audio) audioContext = new Audio(); }
@@ -107,13 +111,7 @@
     }
     function setPosition(element, x, y) { element.style.left = `${x * 100}%`; element.style.top = `${y * 100}%`; }
     function makeWaypoints() { return Array.from({ length: 7 }, () => ({ x: .30 + Math.random() * .40, y: .43 + Math.random() * .20, duration: 450 + Math.random() * 900 })); }
-    function positionAlongPath(element, path, elapsed) {
-      let time = elapsed, index = 0;
-      while (time > path[index].duration) { time -= path[index].duration; index = (index + 1) % path.length; }
-      const from = path[index], to = path[(index + 1) % path.length], t = time / from.duration, eased = t * t * (3 - 2 * t);
-      const x = from.x + (to.x - from.x) * eased, y = from.y + (to.y - from.y) * eased;
-      setPosition(element, x, y); return { x, y };
-    }
+    let cpuPath = makeWaypoints(), cpuPathIndex = 0, cpuPathClock = 0;
     function getTiming(elapsed) {
       if (elapsed < 1000) return { text: '3', cue: '3', multiplier: .5, label: '早押し：0.5倍' };
       if (elapsed < 2000) return { text: '2', cue: '2', multiplier: .5, label: '早押し：0.5倍' };
@@ -137,14 +135,46 @@
       }
       frameId = requestAnimationFrame(updateCountdown);
     }
-    function animateBattle(id, startedAt) {
-      if (id !== roundId) return;
-      const elapsed = performance.now() - startedAt;
-      const p = positionAlongPath(playerWrap, playerWaypoints, elapsed), c = positionAlongPath(cpuWrap, cpuWaypoints, elapsed);
-      if (Math.hypot(p.x - c.x, p.y - c.y) < .105 && performance.now() - previousClash > 900) {
-        previousClash = performance.now(); playClang(); clash.classList.remove('show'); void clash.offsetWidth; clash.classList.add('show');
+    function moveCpuTarget(dt) {
+      cpuPathClock += dt * 1000;
+      while (cpuPathClock >= cpuPath[cpuPathIndex].duration) { cpuPathClock -= cpuPath[cpuPathIndex].duration; cpuPathIndex = (cpuPathIndex + 1) % cpuPath.length; }
+      const from = cpuPath[cpuPathIndex], to = cpuPath[(cpuPathIndex + 1) % cpuPath.length];
+      const t = cpuPathClock / from.duration, eased = t * t * (3 - 2 * t);
+      return { x: from.x + (to.x - from.x) * eased, y: from.y + (to.y - from.y) * eased };
+    }
+    function finishOver(id, direction) {
+      if (!battleActive || id !== roundId) return;
+      battleActive = false; clearTimeout(battleTimeout); cancelAnimationFrame(battleFrame);
+      joystick.classList.remove('visible'); stickVector = { x: 0, y: 0 };
+      cpuTop.classList.remove('spinning');
+      cpuWrap.style.setProperty('--fly-x', `${direction.x * 115}vw`); cpuWrap.style.setProperty('--fly-y', `${direction.y * 70}vh`); cpuWrap.classList.add('over');
+      meterFill.style.width = '0%';
+      status.innerHTML = 'オーバーフィニッシュ！ あなたの勝ち！<span class="substatus">操作でCPUをスタジアム外へ弾き出した！</span>';
+    }
+    function animateBattle(id, now) {
+      if (!battleActive || id !== roundId) return;
+      const dt = Math.min(.04, Math.max(.001, (now - lastBattleTime) / 1000)); lastBattleTime = now;
+      const inputMagnitude = Math.hypot(stickVector.x, stickVector.y);
+      const targetVx = stickVector.x * .48, targetVy = stickVector.y * .38;
+      const response = Math.min(1, dt * (inputMagnitude ? 7 : 2.3));
+      player.vx += (targetVx - player.vx) * response; player.vy += (targetVy - player.vy) * response;
+      player.x = Math.max(.16, Math.min(.84, player.x + player.vx * dt));
+      player.y = Math.max(.33, Math.min(.68, player.y + player.vy * dt));
+      const target = moveCpuTarget(dt), cpuResponse = Math.min(1, dt * 1.8);
+      cpu.vx += (target.x - cpu.x) * cpuResponse; cpu.vy += (target.y - cpu.y) * cpuResponse;
+      cpu.x += cpu.vx * dt; cpu.y += cpu.vy * dt;
+      const dx = cpu.x - player.x, dy = cpu.y - player.y, distance = Math.hypot(dx, dy);
+      if (distance < .105 && now - lastHit > 240) {
+        lastHit = now; playClang(); clash.classList.remove('show'); void clash.offsetWidth; clash.classList.add('show');
+        const speed = Math.hypot(player.vx, player.vy), nx = distance ? dx / distance : 1, ny = distance ? dy / distance : 0;
+        if (speed > .09) { const power = .18 + Math.min(.28, speed * .42); cpu.vx += nx * power; cpu.vy += ny * power; }
       }
-      battleFrame = requestAnimationFrame(() => animateBattle(id, startedAt));
+      setPosition(playerWrap, player.x, player.y); setPosition(cpuWrap, cpu.x, cpu.y);
+      if (cpu.x < .205 || cpu.x > .795 || cpu.y < .365 || cpu.y > .655) {
+        const dir = { x: cpu.x < .205 ? -1 : cpu.x > .795 ? 1 : (cpu.x - .5) * 4, y: cpu.y < .365 ? -1 : cpu.y > .655 ? 1 : (cpu.y - .51) * 4 };
+        finishOver(id, dir); return;
+      }
+      battleFrame = requestAnimationFrame(t => animateBattle(id, t));
     }
     function clearEffects() {
       [playerWrap, cpuWrap].forEach(w => { w.classList.remove('burst','over'); w.style.removeProperty('--fly-x'); w.style.removeProperty('--fly-y'); });
@@ -152,48 +182,57 @@
     }
     function beginPress(event) {
       event.preventDefault(); if (pressing) return;
-      unlockAudio(); pressing = true; startTime = performance.now(); lastCue = ''; roundId++;
-      clearTimeout(battleTimeout); cancelAnimationFrame(battleFrame); clearEffects();
+      unlockAudio(); pressing = true; startTime = performance.now(); lastCue = ''; roundId++; battleActive = false;
+      clearTimeout(battleTimeout); cancelAnimationFrame(battleFrame); clearEffects(); joystick.classList.remove('visible');
       scoreElement.textContent = '1'; setPosition(playerWrap,.36,.54); setPosition(cpuWrap,.64,.54);
+      player = { x: .36, y: .54, vx: 0, vy: 0 }; cpu = { x: .64, y: .54, vx: 0, vy: 0 };
       button.setPointerCapture?.(event.pointerId); updateCountdown();
     }
     function endPress(event) {
       if (event) event.preventDefault(); if (!pressing) return;
       pressing = false; cancelAnimationFrame(frameId);
       const id = roundId, heldMs = performance.now() - startTime, timing = getTiming(heldMs);
-      const baseScore = timing.cue === 'シュート！'
-        ? 5000 + Math.floor(Math.random() * 5001)
-        : Math.min(10000, 1 + Math.floor(heldMs));
+      const baseScore = timing.cue === 'シュート！' ? 5000 + Math.floor(Math.random() * 5001) : Math.min(10000, 1 + Math.floor(heldMs));
       const playerScore = Math.max(1, Math.min(20000, Math.round(baseScore * timing.multiplier)));
       const cpuScore = Math.floor(Math.random() * 20000) + 1;
-      const battleSeconds = 7 + Math.floor(Math.random() * 3), startedAt = performance.now();
-      playerWaypoints = makeWaypoints(); cpuWaypoints = makeWaypoints(); previousClash = 0;
+      const battleSeconds = 7 + Math.floor(Math.random() * 3);
+      player = { x: .36, y: .54, vx: 0, vy: 0 }; cpu = { x: .64, y: .54, vx: 0, vy: 0 };
+      cpuPath = makeWaypoints(); cpuPathIndex = 0; cpuPathClock = 0; lastHit = 0; lastBattleTime = performance.now();
+      setPosition(playerWrap, player.x, player.y); setPosition(cpuWrap, cpu.x, cpu.y);
       scoreElement.textContent = playerScore.toLocaleString(); playerTop.classList.add('spinning'); cpuTop.classList.add('spinning'); meterFill.style.width = '100%';
-      status.innerHTML = `シュート！ ${timing.multiplier}倍<span class="substatus">あなたのスコア ${playerScore.toLocaleString()}</span>`;
-      animateBattle(id, startedAt);
+      status.innerHTML = `シュート！ ${timing.multiplier}倍<span class="substatus">スティックを動かしてCPUを外へ弾き出そう！</span>`;
+      battleActive = true; joystick.classList.add('visible'); animateBattle(id, performance.now());
       battleTimeout = setTimeout(() => {
-        if (id !== roundId) return; cancelAnimationFrame(battleFrame);
-        const playerWins = playerScore === cpuScore ? Math.random() < .5 : playerScore > cpuScore;
-        const loserWrap = playerWins ? cpuWrap : playerWrap, winnerTop = playerWins ? playerTop : cpuTop, loserTop = playerWins ? cpuTop : playerTop;
-        const winnerName = playerWins ? 'あなた' : 'CPU', loserName = playerWins ? 'CPU' : 'あなた';
-        const finishType = Math.floor(Math.random() * 3), detail = `あなたのスコア ${playerScore.toLocaleString()}点`;
-        meterFill.style.width = '0%';
-        if (finishType === 0) {
+        if (id !== roundId || !battleActive) return;
+        battleActive = false; cancelAnimationFrame(battleFrame); joystick.classList.remove('visible'); meterFill.style.width = '0%';
+        const playerWins = playerScore >= cpuScore, winnerTop = playerWins ? playerTop : cpuTop, loserTop = playerWins ? cpuTop : playerTop;
+        const loserWrap = playerWins ? cpuWrap : playerWrap, winnerName = playerWins ? 'あなた' : 'CPU', loserName = playerWins ? 'CPU' : 'あなた';
+        if (Math.random() < .5) {
           loserTop.classList.remove('spinning'); loserWrap.classList.add('burst');
-          status.innerHTML = `${winnerName}の勝ち！ バースト！<span class="substatus">${loserName}のコマが分解！ ${detail}</span>`;
-        } else if (finishType === 1) {
-          loserTop.classList.remove('spinning'); loserWrap.style.setProperty('--fly-x', loserWrap === playerWrap ? '-115vw' : '115vw'); loserWrap.style.setProperty('--fly-y','-35vh'); loserWrap.classList.add('over');
-          status.innerHTML = `${winnerName}の勝ち！ オーバーフィニッシュ！<span class="substatus">${loserName}のコマがスタジアム外へ！ ${detail}</span>`;
+          status.innerHTML = `${winnerName}の勝ち！ バースト！<span class="substatus">${loserName}のコマが分解！ スコア ${playerScore.toLocaleString()}点</span>`;
         } else {
           loserTop.classList.remove('spinning'); winnerTop.classList.add('spinning');
-          status.innerHTML = `${winnerName}の勝ち！ スタミナフィニッシュ！<span class="substatus">勝者は回転中、${loserName}は停止！ ${detail}</span>`;
+          status.innerHTML = `${winnerName}の勝ち！ スタミナフィニッシュ！<span class="substatus">勝者は回転中、${loserName}は停止！ スコア ${playerScore.toLocaleString()}点</span>`;
         }
       }, battleSeconds * 1000);
     }
-    button.addEventListener('pointerdown', beginPress);
-    button.addEventListener('pointerup', endPress);
-    button.addEventListener('pointercancel', endPress);
-    button.addEventListener('lostpointercapture', endPress);
+    function updateStick(event) {
+      const rect = joystick.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+      const max = rect.width * .34, dx = event.clientX - cx, dy = event.clientY - cy, length = Math.hypot(dx, dy), scale = length > max ? max / length : 1;
+      const sx = dx * scale, sy = dy * scale;
+      stick.style.left = `calc(50% + ${sx}px)`; stick.style.top = `calc(50% + ${sy}px)`;
+      stickVector = { x: sx / max, y: sy / max };
+    }
+    joystick.addEventListener('pointerdown', event => {
+      if (!battleActive) return; event.preventDefault(); joystickPointer = event.pointerId; joystick.setPointerCapture(event.pointerId); updateStick(event);
+    });
+    joystick.addEventListener('pointermove', event => { if (event.pointerId === joystickPointer) { event.preventDefault(); updateStick(event); } });
+    function releaseStick(event) {
+      if (event.pointerId !== joystickPointer) return; joystickPointer = null; stickVector = { x: 0, y: 0 }; stick.style.left = '50%'; stick.style.top = '50%';
+    }
+    joystick.addEventListener('pointerup', releaseStick); joystick.addEventListener('pointercancel', releaseStick); joystick.addEventListener('lostpointercapture', releaseStick);
+    button.addEventListener('pointerdown', beginPress); button.addEventListener('pointerup', endPress);
+    button.addEventListener('pointercancel', endPress); button.addEventListener('lostpointercapture', endPress);
     document.addEventListener('contextmenu', event => event.preventDefault());
   </script>
 </body>
