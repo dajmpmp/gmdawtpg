@@ -6,110 +6,48 @@
 <meta name="theme-color" content="#101827">
 <title>スピンバトル・アリーナ</title>
 <style>
-*{box-sizing:border-box} :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark} body{margin:0;min-height:100svh;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 50% 35%,#263c63,#111827 56%,#070b13)} .game{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;align-items:center;padding:max(10px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))} header{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(680px,100%);margin:8px auto 0} h1{margin:0;font-size:clamp(17px,4.7vw,27px)} .score{text-align:right;color:#c9d5e8;font-size:13px}.score strong{display:block;color:#ffd166;font-size:clamp(27px,8vw,44px)} .arena{position:relative;width:min(680px,100%);height:min(59svh,560px);margin:auto;touch-action:none}.stadium{position:absolute;width:min(88vw,500px);aspect-ratio:1.42;top:50%;left:50%;transform:translate(-50%,-43%) rotateX(54deg);border-radius:50%;background:linear-gradient(145deg,#66768d,#27354b 15%,#0c1422 24%,#172338 67%,#080d17);box-shadow:0 35px 36px #0009,inset 0 7px 10px #ffffff42}.stadium:before{content:"";position:absolute;inset:8%;border-radius:50%;border:10px solid #e8a82d;background:radial-gradient(ellipse at 50% 43%,#263a59,#17253b 50%,#0b1321);box-shadow:inset 0 8px 18px #000b,0 0 0 5px #3a4b64,0 0 0 10px #101a2a}.stadium:after{content:"SPIN ARENA";position:absolute;bottom:10%;left:50%;transform:translateX(-50%);color:#ffe2a1;font-size:12px;font-weight:1000;letter-spacing:.28em}.top{position:absolute;z-index:2;left:36%;top:54%;width:clamp(70px,21vw,104px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:5px solid #f7d66b;background:conic-gradient(#fff1a8,#ff8c35,#a61f30,#f9cb54,#e8f4ff,#247fc2,#17304f,#ffda69,#e5473e,#49bfd1,#fff1a8);box-shadow:0 8px 0 #77361f,0 13px 15px #0009,inset 0 4px 8px #fff}.top:after{content:"";position:absolute;inset:30%;border-radius:50%;background:#e8f4ff;border:4px solid #253b5b}.cpu{left:64%;width:clamp(64px,19vw,94px);border-color:#ff9cbd;background:conic-gradient(#ffd2e9,#e33168,#542451,#ffb346,#fff0c2,#8e36a1,#ed476f,#ffc44b,#9a397d,#ffd2e9)}.spinning{animation:spin .55s linear infinite}@keyframes spin{to{filter:hue-rotate(360deg);transform:translate(-50%,-50%) rotate(360deg)}}.status{position:absolute;z-index:4;bottom:1%;width:100%;text-align:center;font-size:clamp(18px,6vw,32px);font-weight:900;text-shadow:0 2px 8px #000}.sub{display:block;margin-top:4px;color:#bed4ed;font-size:13px;font-weight:600}.joystick{display:none;position:absolute;z-index:6;left:5%;bottom:18%;width:clamp(90px,27vw,122px);aspect-ratio:1;border:2px solid #d8ecff77;border-radius:50%;background:#10233bd9;touch-action:none}.joystick.visible{display:block}.stick{position:absolute;left:50%;top:50%;width:44%;aspect-ratio:1;border:2px solid #fff9;border-radius:50%;background:linear-gradient(145deg,#ffe6a1,#df9b32);transform:translate(-50%,-50%);pointer-events:none}.controls{display:grid;gap:10px;width:min(620px,100%);margin:0 auto 6px}.meter{height:13px;border:1px solid #ffffff35;background:#ffffff19;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#06d6a0,#ffd166,#ef476f)}button{width:100%;min-height:72px;border:1px solid #fff9;border-radius:20px;color:#182133;background:linear-gradient(#fff0bc,#ffc857 70%,#e99b2b);font-size:clamp(19px,5.5vw,26px);font-weight:950;box-shadow:0 7px 0 #985d20;user-select:none;touch-action:none}button:active{transform:translateY(4px)}@media(max-height:650px){.arena{height:53svh}button{min-height:60px}}
+*{box-sizing:border-box} :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark} body{margin:0;min-height:100svh;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 50% 34%,#29466c 0,#111827 58%,#070b13 100%)} .game{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;align-items:center;padding:max(10px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))} header{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(680px,100%);margin:8px auto 0} h1{margin:0;font-size:clamp(17px,4.7vw,27px);letter-spacing:.04em;text-shadow:0 2px 12px #4bdcff55}.score{text-align:right;color:#c9d5e8;font-size:12px;white-space:nowrap}.score strong{display:block;color:#ffd166;font-size:clamp(25px,7vw,40px);line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 2px 14px #ff9f1c66}.arena{position:relative;width:min(680px,100%);height:min(59svh,560px);margin:auto;touch-action:none;overflow:visible;isolation:isolate}.stadium{position:absolute;z-index:0;left:50%;top:50%;width:min(92vw,540px);aspect-ratio:1.34;transform:translate(-50%,-46%) rotateX(48deg);border-radius:50%;background:radial-gradient(ellipse at 45% 38%,#334c6c 0,#19283f 50%,#0a111d 72%);border:13px solid #aebdd0;box-shadow:0 24px 0 #46566e,0 34px 32px #000b,inset 0 0 0 6px #f4ba4e,inset 0 0 0 13px #25354d,inset 0 16px 35px #000b}.stadium:before{content:"";position:absolute;inset:8%;border-radius:50%;border:2px solid #72dfff66;box-shadow:inset 0 0 30px #43bcff20,0 0 20px #43bcff17}.stadium:after{content:"SPIN  •  ARENA";position:absolute;left:50%;bottom:9%;transform:translateX(-50%);white-space:nowrap;color:#ffe4a0;font-size:clamp(9px,2.4vw,13px);font-weight:1000;letter-spacing:.24em;text-shadow:0 2px 5px #000}.rim-light{position:absolute;z-index:1;pointer-events:none;left:50%;top:50%;width:min(76vw,420px);aspect-ratio:1.34;transform:translate(-50%,-45%) rotateX(48deg);border-radius:50%;border:2px solid #65d8ff88;box-shadow:0 0 24px #26bfff45,inset 0 0 22px #36cfff25}.top{position:absolute;z-index:3;left:36%;top:53%;width:clamp(74px,21vw,108px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);will-change:left,top,transform;filter:drop-shadow(0 11px 6px #0009)}.top .blade{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 6deg,#fff1ad 0 7%,#ffb13c 7% 13%,#ec4d37 13% 20%,#fff0c8 20% 27%,#38bdda 27% 34%,#234767 34% 41%,#ffe075 41% 48%,#ed6a3d 48% 55%,#f8f2d4 55% 62%,#217eaa 62% 69%,#273750 69% 76%,#ffbd48 76% 83%,#e4483c 83% 90%,#fff1ad 90% 100%);border:4px solid #ffe08a;box-shadow:inset 0 5px 8px #fff9,inset 0 -12px 16px #132239,0 5px 0 #83431e,0 8px 0 #263850}.top .blade:before{content:"";position:absolute;inset:15%;border-radius:50%;border:5px solid #d5e7ee;background:radial-gradient(circle,#fff6d8 0 18%,#f3a332 19% 34%,#1d3553 35% 58%,#efbb4b 59% 68%,#23374d 69%);box-shadow:inset 0 3px 8px #fff9,inset 0 -7px 10px #000b}.top .blade:after{content:"";position:absolute;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #fff0b0;background:radial-gradient(circle at 35% 30%,#fff,#65d8e9 24%,#1c4365 70%);box-shadow:0 3px 8px #000b,inset 0 2px 5px #fff}.cpu{left:64%;width:clamp(68px,19vw,98px)}.cpu .blade{background:conic-gradient(from 4deg,#ffe4f0 0 8%,#ee3973 8% 16%,#56264d 16% 24%,#ffb346 24% 32%,#fff0c2 32% 40%,#8e36a1 40% 48%,#ed476f 48% 56%,#ffc44b 56% 64%,#4b245d 64% 72%,#ff7593 72% 80%,#fff0c2 80% 88%,#9a397d 88% 100%);border-color:#ffb1cf;box-shadow:inset 0 5px 8px #fff9,inset 0 -12px 16px #32132f,0 5px 0 #65213f,0 8px 0 #34243f}.cpu .blade:before{border-color:#ffe0ed;background:radial-gradient(circle,#fff1e0 0 18%,#f06b8b 19% 34%,#52244e 35% 58%,#ffb64b 59% 68%,#402040 69%)}.cpu .blade:after{background:radial-gradient(circle at 35% 30%,#fff,#ff92bd 23%,#762e68 70%)}.top.spinning .blade{animation:spin .6s linear infinite}.cpu.spinning .blade{animation-duration:.48s}@keyframes spin{to{transform:rotate(360deg)}}.top.over{z-index:10;animation:over-finish .9s cubic-bezier(.2,.8,.2,1) forwards}.top.over .blade{animation:spin .16s linear infinite}@keyframes over-finish{to{transform:translate(calc(-50% + var(--fly-x)),calc(-50% + var(--fly-y))) rotate(700deg) scale(.5);opacity:0}}.top.hit{animation:hit-flash .28s ease-out}@keyframes hit-flash{45%{filter:brightness(2) drop-shadow(0 0 16px #fff27b);scale:1.12}}.clash{position:absolute;z-index:5;left:50%;top:47%;transform:translate(-50%,-50%) scale(.3);color:#fff1a8;font-size:clamp(34px,11vw,68px);font-weight:1000;font-style:italic;text-shadow:0 0 15px #ff6d2d,0 0 28px #ffcf54;opacity:0;pointer-events:none}.clash.show{animation:clash-pop .5s ease-out}@keyframes clash-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-12deg)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.2) rotate(8deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55) rotate(-8deg)}}.status{position:absolute;z-index:6;bottom:1%;left:0;width:100%;text-align:center;font-weight:900;font-size:clamp(18px,6.6vw,34px);text-shadow:0 2px 8px #000;pointer-events:none}.sub{display:block;margin-top:4px;color:#d0def0;font-size:clamp(12px,3.2vw,15px);font-weight:600}.joystick{display:none;position:absolute;z-index:8;left:4%;bottom:18%;width:clamp(92px,27vw,122px);aspect-ratio:1;border:2px solid #d8ecff88;border-radius:50%;background:radial-gradient(circle,#203c5bdc,#101c2dda);box-shadow:inset 0 0 20px #0008,0 4px 12px #0008;touch-action:none}.joystick.visible{display:block}.stick{position:absolute;left:50%;top:50%;width:44%;aspect-ratio:1;border:2px solid #fff9;border-radius:50%;background:linear-gradient(145deg,#fff0b9,#e3a23d 70%,#a75d20);box-shadow:0 3px 9px #0008,inset 0 2px 4px #fff;transform:translate(-50%,-50%);pointer-events:none}.controls{display:grid;gap:11px;width:min(620px,100%);margin:0 auto 6px}.meter{height:13px;border:1px solid #ffffff35;background:#ffffff19;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#06d6a0,#ffd166,#ef476f)}button{width:100%;min-height:72px;border:1px solid #fff9;border-radius:20px;color:#182133;background:linear-gradient(180deg,#fff0bc,#ffc857 70%,#e99b2b);font-size:clamp(19px,5.5vw,26px);font-weight:950;box-shadow:0 7px 0 #985d20,0 12px 25px #0006,inset 0 2px 2px #fff;user-select:none;touch-action:none}button:active{transform:translateY(4px);box-shadow:0 3px 0 #985d20,inset 0 2px 2px #fff}@media(max-height:650px){.arena{height:53svh}button{min-height:60px}.joystick{bottom:20%}}@media(prefers-reduced-motion:reduce){.top.spinning .blade{animation-duration:1.2s}}
 </style>
 </head>
 <body>
 <main class="game">
 <header><h1>スピンバトル・アリーナ</h1><div class="score">あなたのスコア<strong id="score">—</strong></div></header>
-<section class="arena" id="arena" aria-label="バトルアリーナ"><div class="stadium"></div><div class="top" id="player"></div><div class="top cpu" id="cpu"></div><div class="joystick" id="joystick" aria-label="移動スティック"><div class="stick" id="stick"></div></div><div class="status" id="status">CPUとバトル！<span class="sub">ボタンを長押しして、離すとシュート</span></div></section>
-<div class="controls"><div class="meter"><div class="fill" id="fill"></div></div><button id="start" type="button">長押しで対戦スタート！</button></div>
+<section class="arena" id="arena" aria-label="バトルアリーナ"><div class="stadium" aria-hidden="true"></div><div class="rim-light" aria-hidden="true"></div><div class="top" id="player" aria-label="あなたのコマ"><div class="blade"></div></div><div class="top cpu" id="cpu" aria-label="CPUのコマ"><div class="blade"></div></div><div class="clash" id="clash" aria-hidden="true">CLASH!</div><div class="joystick" id="joystick" aria-label="移動スティック"><div class="stick" id="stick"></div></div><div class="status" id="status">CPUとバトル！<span class="sub">ボタンを長押しして、離すとシュート</span></div></section>
+<div class="controls"><div class="meter" aria-label="スコアチャージ"><div class="fill" id="fill"></div></div><button id="start" type="button">長押しで対戦スタート！</button></div>
 </main>
 <script>
 'use strict';
 (() => {
-  const $ = id => document.getElementById(id);
-  const playerEl = $('player'), cpuEl = $('cpu'), button = $('start');
-  const statusEl = $('status'), scoreEl = $('score'), fill = $('fill');
-  const joy = $('joystick'), stick = $('stick');
-  let pressing = false, battle = false, started = 0, raf = 0, round = 0;
-  let player = {x:.36,y:.54,vx:0,vy:0}, cpu = {x:.64,y:.54,vx:0,vy:0};
-  let input = {x:0,y:0}, pointer = null, lastTime = 0, lastPlayerHit = 0, lastCpuHit = 0;
-  let playerHp = 3, cpuHp = 5, timeout = 0, pointerWasUsed = false;
-
-  function setPositions() {
-    playerEl.style.left = `${player.x*100}%`; playerEl.style.top = `${player.y*100}%`;
-    cpuEl.style.left = `${cpu.x*100}%`; cpuEl.style.top = `${cpu.y*100}%`;
-  }
-  function updateCharge() {
-    if (!pressing) return;
-    const ms = performance.now() - started;
-    const cue = ms < 1000 ? '3' : ms < 2000 ? '2' : ms < 3000 ? '1' : ms < 3800 ? 'シュート！' : 'チャージ中…';
-    const multiplier = ms >= 3000 && ms < 3800 ? 2 : ms < 3000 ? 1 : .5;
-    fill.style.width = `${Math.min(100, ms/100)}%`;
-    scoreEl.textContent = cue === 'シュート！' ? '10,000〜20,000' : Math.max(1,Math.round(Math.min(ms,10000)*multiplier)).toLocaleString();
-    statusEl.innerHTML = `${cue}<span class="sub">ボタンを離すとシュート！</span>`;
-    raf = requestAnimationFrame(updateCharge);
-  }
-  function beginCharge(event) {
-    if (event) { event.preventDefault(); pointerWasUsed = true; }
-    if (pressing) return;
-    clearTimeout(timeout); cancelAnimationFrame(raf); round++; battle = false;
-    joy.classList.remove('visible'); playerEl.classList.remove('spinning'); cpuEl.classList.remove('spinning');
-    player = {x:.36,y:.54,vx:0,vy:0}; cpu = {x:.64,y:.54,vx:0,vy:0}; setPositions();
-    pressing = true; started = performance.now(); scoreEl.textContent = '1';
-    statusEl.innerHTML = 'チャージ中…<span class="sub">ボタンを離すとシュート！</span>';
-    button.textContent = '離してシュート！';
-    if (event && button.setPointerCapture) { try { button.setPointerCapture(event.pointerId); } catch (_) {} }
-    updateCharge();
-  }
-  function endCharge(event) {
-    if (event) event.preventDefault();
-    if (!pressing) return;
-    pressing = false; cancelAnimationFrame(raf);
-    const ms = performance.now()-started, id = round;
-    const multiplier = ms >= 3000 && ms < 3800 ? 2 : ms < 3000 ? 1 : .5;
-    const score = Math.max(1,Math.round(Math.min(ms,10000)*multiplier));
-    playerHp=3; cpuHp=5; lastPlayerHit=0; lastCpuHit=0;
-    player={x:.36,y:.54,vx:0,vy:0}; cpu={x:.64,y:.54,vx:0,vy:0}; setPositions();
-    playerEl.classList.add('spinning'); cpuEl.classList.add('spinning'); scoreEl.textContent=score.toLocaleString();
-    statusEl.innerHTML='シュート！<span class="sub">スティックでCPUに突進！ CPU◆◆◆◆◆／あなた◆◆◆</span>';
-    fill.style.width='100%'; joy.classList.add('visible'); battle=true; lastTime=performance.now();
-    raf=requestAnimationFrame(now=>battleLoop(id,now));
-    timeout=setTimeout(()=>{
-      if(!battle || id!==round)return;
-      battle=false; joy.classList.remove('visible'); fill.style.width='0%';
-      playerEl.classList.remove('spinning'); cpuEl.classList.remove('spinning');
-      statusEl.innerHTML='バトル終了！<span class="sub">もう一度ボタンを押して対戦しよう</span>';
-    },15000);
-    button.textContent='長押しで再戦！';
-  }
-  function battleLoop(id,now) {
-    if(!battle || id!==round)return;
-    const dt=Math.min(.04,Math.max(.001,(now-lastTime)/1000)); lastTime=now;
-    const mag=Math.hypot(input.x,input.y),response=Math.min(1,dt*(mag?7:2));
-    player.vx+=(input.x*.5-player.vx)*response; player.vy+=(input.y*.39-player.vy)*response;
-    player.x=Math.max(.12,Math.min(.88,player.x+player.vx*dt)); player.y=Math.max(.30,Math.min(.72,player.y+player.vy*dt));
-    const t=now/1000, targetX=(Math.floor(t/2)%2===0)?player.x+.20*Math.sin(t*1.7):.5+.2*Math.sin(t*1.1), targetY=.52+.12*Math.sin(t*1.4);
-    cpu.vx+=(targetX-cpu.x)*dt*2; cpu.vy+=(targetY-cpu.y)*dt*2; cpu.x+=cpu.vx*dt; cpu.y+=cpu.vy*dt;
+  const $=id=>document.getElementById(id), playerEl=$('player'), cpuEl=$('cpu'), button=$('start');
+  const statusEl=$('status'), scoreEl=$('score'), fill=$('fill'), joy=$('joystick'), stick=$('stick'), clash=$('clash');
+  let pressing=false,battle=false,started=0,raf=0,round=0,playerScore=0,cpuScore=0;
+  let player={x:.36,y:.53,vx:0,vy:0},cpu={x:.64,y:.53,vx:0,vy:0},input={x:0,y:0};
+  let pointer=null,lastTime=0,lastCollision=0,playerLives=10,cpuLives=10,timeout=0,pointerUsed=false;
+  const bounds={minX:.225,maxX:.775,minY:.365,maxY:.655};
+  function setPositions(){playerEl.style.left=`${player.x*100}%`;playerEl.style.top=`${player.y*100}%`;cpuEl.style.left=`${cpu.x*100}%`;cpuEl.style.top=`${cpu.y*100}%`}
+  function resetRound(){playerLives=10;cpuLives=10;lastCollision=0;input={x:0,y:0};player={x:.36,y:.53,vx:0,vy:0};cpu={x:.64,y:.53,vx:0,vy:0};setPositions();playerEl.classList.remove('over','hit','spinning');cpuEl.classList.remove('over','hit','spinning');clash.classList.remove('show')}
+  function chargeLoop(){if(!pressing)return;const ms=performance.now()-started;const cue=ms<1000?'3':ms<2000?'2':ms<3000?'1':ms<3800?'シュート！':'チャージ中…';const multiplier=ms>=3000&&ms<3800?2:ms<3000?1:.5;fill.style.width=`${Math.min(100,ms/100)}%`;scoreEl.textContent=cue==='シュート！'?'10,000〜20,000':Math.max(1,Math.round(Math.min(ms,10000)*multiplier)).toLocaleString();statusEl.innerHTML=`${cue}<span class="sub">ボタンを離すとシュート！</span>`;raf=requestAnimationFrame(chargeLoop)}
+  function beginCharge(event){if(event){event.preventDefault();pointerUsed=true}if(pressing)return;clearTimeout(timeout);cancelAnimationFrame(raf);round++;battle=false;joy.classList.remove('visible');resetRound();pressing=true;started=performance.now();playerScore=0;cpuScore=0;scoreEl.textContent='1';button.textContent='離してシュート！';statusEl.innerHTML='チャージ中…<span class="sub">ボタンを離すとシュート！</span>';if(event&&button.setPointerCapture){try{button.setPointerCapture(event.pointerId)}catch(_){}}chargeLoop()}
+  function endCharge(event){if(event)event.preventDefault();if(!pressing)return;pressing=false;cancelAnimationFrame(raf);const ms=performance.now()-started,id=round,multiplier=ms>=3000&&ms<3800?2:ms<3000?1:.5;playerScore=Math.max(1,Math.round(Math.min(ms,10000)*multiplier));cpuScore=playerScore+Math.round((Math.random()-.58)*playerScore*.55);cpuScore=Math.max(1,cpuScore);scoreEl.textContent=playerScore.toLocaleString();resetRound();playerEl.classList.add('spinning');cpuEl.classList.add('spinning');statusEl.innerHTML=`シュート！<span class="sub">あなた ${playerScore.toLocaleString()}点　CPU ${cpuScore.toLocaleString()}点　スティックで操作！</span>`;fill.style.width='100%';joy.classList.add('visible');battle=true;lastTime=performance.now();raf=requestAnimationFrame(now=>battleLoop(id,now));timeout=setTimeout(()=>{if(!battle||id!==round)return;finishMatch(cpuLives<=playerLives?'時間切れ：あなたの勝ち！':'時間切れ：CPUの勝ち！','残機ではなく、シュートスコアが高い方が有利です。')},18000);button.textContent='長押しで再戦！'}
+  function showHit(message){statusEl.innerHTML=`${message}<span class="sub">あなた ${playerScore.toLocaleString()}点　CPU ${cpuScore.toLocaleString()}点</span>`}
+  function finishMatch(title,detail){battle=false;clearTimeout(timeout);cancelAnimationFrame(raf);joy.classList.remove('visible');fill.style.width='0%';playerEl.classList.remove('spinning');cpuEl.classList.remove('spinning');statusEl.innerHTML=`${title}<span class="sub">${detail}</span>`}
+  function overFinish(who,dx,dy){if(!battle)return;battle=false;clearTimeout(timeout);cancelAnimationFrame(raf);joy.classList.remove('visible');fill.style.width='0%';const loser=who==='player'?playerEl:cpuEl;loser.classList.remove('spinning');loser.style.setProperty('--fly-x',`${dx*115}vw`);loser.style.setProperty('--fly-y',`${dy*70}vh`);loser.classList.add('over');statusEl.innerHTML=who==='player'?'オーバーフィニッシュ！ CPUの勝ち！<span class="sub">CPUの攻撃であなたのコマがスタジアム外へ！</span>':'オーバーフィニッシュ！ あなたの勝ち！<span class="sub">CPUをスタジアム外へ弾き出した！</span>'}
+  function battleLoop(id,now){if(!battle||id!==round)return;const dt=Math.min(.04,Math.max(.001,(now-lastTime)/1000));lastTime=now;const mag=Math.hypot(input.x,input.y),response=Math.min(1,dt*(mag?7:2));player.vx+=(input.x*.48-player.vx)*response;player.vy+=(input.y*.37-player.vy)*response;player.x+=player.vx*dt;player.y+=player.vy*dt;
+    // CPU patrols inside the bowl and makes short counterattacks.
+    const t=now/1000,phase=Math.floor(t/2)%2,targetX=phase===0?player.x+.14*Math.sin(t*1.7):.5+.18*Math.sin(t*1.1),targetY=.51+.105*Math.sin(t*1.4);cpu.vx+=(targetX-cpu.x)*dt*2.15;cpu.vy+=(targetY-cpu.y)*dt*2.15;cpu.x+=cpu.vx*dt;cpu.y+=cpu.vy*dt;
+    // Keep both tops within the stadium. They can leave only through the over-finish animation.
+    for(const top of [player,cpu]){if(top.x<bounds.minX){top.x=bounds.minX;top.vx=Math.max(0,top.vx)*.42}if(top.x>bounds.maxX){top.x=bounds.maxX;top.vx=Math.min(0,top.vx)*.42}if(top.y<bounds.minY){top.y=bounds.minY;top.vy=Math.max(0,top.vy)*.42}if(top.y>bounds.maxY){top.y=bounds.maxY;top.vy=Math.min(0,top.vy)*.42}}
     const dx=cpu.x-player.x,dy=cpu.y-player.y,d=Math.hypot(dx,dy),nx=d?dx/d:1,ny=d?dy/d:0;
-    if(d<.105) {
-      if(now-lastPlayerHit>800 && mag>.45 && Math.hypot(player.vx,player.vy)>.10) { lastPlayerHit=now; cpuHp=Math.max(0,cpuHp-1); cpu.vx+=nx*.72; cpu.vy+=ny*.58; player.vx-=nx*.12; player.vy-=ny*.1; }
-      if(now-lastCpuHit>1250) { lastCpuHit=now; playerHp=Math.max(0,playerHp-1); player.vx-=nx*.48; player.vy-=ny*.38; cpu.vx+=nx*.2; cpu.vy+=ny*.16; }
-      statusEl.innerHTML=`あなた ${'◆'.repeat(playerHp)}${'◇'.repeat(3-playerHp)}　CPU ${'◆'.repeat(cpuHp)}${'◇'.repeat(5-cpuHp)}<span class="sub">CPUはタフ！何度か押し込もう。反撃はスティックで回避！</span>`;
-    }
-    if(cpuHp===0&&(cpu.x<.18||cpu.x>.82||cpu.y<.34||cpu.y>.68)) { finishBattle('オーバーフィニッシュ！ あなたの勝ち！','CPUをスタジアム外へ弾き出した！'); return; }
-    if(playerHp===0&&(player.x<.18||player.x>.82||player.y<.34||player.y>.68)) { finishBattle('オーバーフィニッシュ！ CPUの勝ち！','反撃であなたのコマが押し出された！'); return; }
-    if(cpu.x<.13||cpu.x>.87){cpu.x=Math.max(.13,Math.min(.87,cpu.x));cpu.vx*=-.4} if(cpu.y<.31||cpu.y>.70){cpu.y=Math.max(.31,Math.min(.70,cpu.y));cpu.vy*=-.4}
-    if(player.x<.13||player.x>.87){player.x=Math.max(.13,Math.min(.87,player.x));player.vx*=-.4} if(player.y<.31||player.y>.70){player.y=Math.max(.31,Math.min(.70,player.y));player.vy*=-.4}
-    setPositions(); raf=requestAnimationFrame(next=>battleLoop(id,next));
-  }
-  function finishBattle(title,detail) { battle=false;clearTimeout(timeout);cancelAnimationFrame(raf);joy.classList.remove('visible');fill.style.width='0%';playerEl.classList.remove('spinning');cpuEl.classList.remove('spinning');statusEl.innerHTML=`${title}<span class="sub">${detail}</span>`; }
-  function moveStick(event) {
-    const r=joy.getBoundingClientRect(),max=r.width*.34,dx=event.clientX-(r.left+r.width/2),dy=event.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),scale=len>max?max/len:1,sx=dx*scale,sy=dy*scale;
-    stick.style.left=`calc(50% + ${sx}px)`;stick.style.top=`calc(50% + ${sy}px)`;input={x:sx/max,y:sy/max};
-  }
-  button.addEventListener('pointerdown',beginCharge);
-  button.addEventListener('pointerup',endCharge);
-  button.addEventListener('pointercancel',endCharge);
-  button.addEventListener('lostpointercapture',endCharge);
-  // Keyboard/assistive technology fallback, and fallback for browsers without Pointer Events.
-  button.addEventListener('click',()=>{ if(pointerWasUsed){pointerWasUsed=false;return;} if(!pressing){beginCharge();setTimeout(()=>{if(pressing)endCharge();},120);} });
-  joy.addEventListener('pointerdown',event=>{if(!battle)return;event.preventDefault();pointer=event.pointerId;try{joy.setPointerCapture(pointer)}catch(_){}moveStick(event)});
-  joy.addEventListener('pointermove',event=>{if(event.pointerId===pointer)moveStick(event)});
-  function resetStick(event){if(event.pointerId!==pointer)return;pointer=null;input={x:0,y:0};stick.style.left='50%';stick.style.top='50%'}
-  joy.addEventListener('pointerup',resetStick);joy.addEventListener('pointercancel',resetStick);joy.addEventListener('lostpointercapture',resetStick);
-  document.addEventListener('contextmenu',event=>event.preventDefault());
+    if(d<.105&&now-lastCollision>520){lastCollision=now;clash.classList.remove('show');void clash.offsetWidth;clash.classList.add('show');playerEl.classList.remove('hit');cpuEl.classList.remove('hit');void playerEl.offsetWidth;playerEl.classList.add('hit');cpuEl.classList.add('hit');
+      // Each top's score sets its hit strength: stronger score removes one life, weaker score removes half.
+      const playerDamage=playerScore>cpuScore?1:playerScore<cpuScore?.5:.5;const cpuDamage=cpuScore>playerScore?1:cpuScore<playerScore?.5:.5;cpuLives=Math.max(0,cpuLives-playerDamage);playerLives=Math.max(0,playerLives-cpuDamage);
+      const impact=.32+Math.min(.2,mag*.12);cpu.vx+=nx*impact;cpu.vy+=ny*impact*.8;player.vx-=nx*impact*.48;player.vy-=ny*impact*.38;
+      if(cpuLives<=0){overFinish('cpu',nx,ny);return}if(playerLives<=0){overFinish('player',-nx,-ny);return}
+      showHit(playerScore===cpuScore?'互角のぶつかり合い！':playerScore>cpuScore?'あなたの強打！':'CPUの強打！')}
+    setPositions();raf=requestAnimationFrame(next=>battleLoop(id,next))}
+  function moveStick(event){const r=joy.getBoundingClientRect(),max=r.width*.34,dx=event.clientX-(r.left+r.width/2),dy=event.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),scale=len>max?max/len:1,sx=dx*scale,sy=dy*scale;stick.style.left=`calc(50% + ${sx}px)`;stick.style.top=`calc(50% + ${sy}px)`;input={x:sx/max,y:sy/max}}
+  button.addEventListener('pointerdown',beginCharge);button.addEventListener('pointerup',endCharge);button.addEventListener('pointercancel',endCharge);button.addEventListener('lostpointercapture',endCharge);button.addEventListener('click',()=>{if(pointerUsed){pointerUsed=false;return}if(!pressing){beginCharge();setTimeout(()=>{if(pressing)endCharge()},120)}});
+  joy.addEventListener('pointerdown',event=>{if(!battle)return;event.preventDefault();pointer=event.pointerId;try{joy.setPointerCapture(pointer)}catch(_){}moveStick(event)});joy.addEventListener('pointermove',event=>{if(event.pointerId===pointer)moveStick(event)});function resetStick(event){if(event.pointerId!==pointer)return;pointer=null;input={x:0,y:0};stick.style.left='50%';stick.style.top='50%'}joy.addEventListener('pointerup',resetStick);joy.addEventListener('pointercancel',resetStick);joy.addEventListener('lostpointercapture',resetStick);document.addEventListener('contextmenu',event=>event.preventDefault());
 })();
 </script>
 </body>
